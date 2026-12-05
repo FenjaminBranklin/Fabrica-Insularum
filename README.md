@@ -53,6 +53,10 @@ The app checks GitHub once a day for release notices. You can turn the check off
 
 Regenerate and reinstall the island or map using 0.12.3, then start a fresh test game. Check that the generated mod is enabled and try the intended harbor coast. If the placement still fails, report the island class and seed, map type, game version, and a screenshot of the coast.
 
+**Why was my seed rejected?**
+
+The generator only exports islands that pass its quality checks against the original game. Many seeds fail at the moment, and a failed seed can take up to about 15 minutes. Try another seed. A faster generator with a higher acceptance rate is our top priority.
+
 **Do I need a new game?**
 
 Yes. The game places islands during world creation. Start a new Latium game after installing a map or changing its generated islands.
@@ -67,6 +71,7 @@ The app estimates space for each job and allows a 5 GB reserve. Its map-build es
 
 ## Known issues
 
+- **Many seeds are rejected, and building takes time.** Every island is checked against the original game's islands (build space, rivers, mines, harbours, Kontor coasts) before it is exported. Right now many seeds do not pass, especially small (S) islands: in our last test most random new S seeds were rejected, and a rejected seed can take up to about 15 minutes before the generator gives up. If that happens, try another seed. We are working on a speed and acceptance-rate fix at full speed; it is the top priority for the next update.
 - Some rocks on buildable ground are cosmetic.
 - A raised spring basin rim can partly bury nearby props or look steeper than the surrounding terrain.
 - The small height step where a spring basin joins its river can be visible up close.

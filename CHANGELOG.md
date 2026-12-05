@@ -25,6 +25,7 @@ All notable changes to Fabrica Insularum are documented here. This changelog fol
 
 ### Known issues
 
+- Many seeds, especially small (S) islands, are rejected by the quality checks, and a rejected seed can take up to about 15 minutes. A speed and acceptance-rate fix is in progress.
 - Rocks on otherwise buildable land may be cosmetic.
 - Props near a raised spring basin rim can look partly buried, and the rim can be locally steeper.
 - A small height step may be visible where a spring basin meets the river.
