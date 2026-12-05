@@ -155,10 +155,22 @@ def read_meshes(gamedata, height, exhaustive=False):
     return peak_error, measured
 
 
-def check(path, exhaustive=False):
+def check(path, exhaustive=False, kontor_gate=True):
     parts, game, render, height, gameplay = decode(path)
     md_errors, rect = errors_for_metadata(path, height, render)
     errors = list(md_errors)
+    import kontor_v29
+    if kontor_v29.ON and kontor_gate:
+        # V29 (tester 05.12. 18:54, RE2 rule confirmed): every harbour curve pivot eligible + every sample kept
+        bad = kontor_v29.gate_errors(game, og=kontor_v29.is_og(path))
+        if bad:
+            errors.append(f'{len(bad)} harbour curves fail the RE2 Kontor gate (V29): '+', '.join(bad[:4]))
+    import kontor_v24
+    if kontor_v24.ON:
+        # V24 (tester 05.12.: Kontor per harbour curve): S / M / VS / VM curve ids in their own sector
+        bad = kontor_v24.curve_errors(game)
+        if bad:
+            errors.append(f'{len(bad)} harbour curve ids outside their own sector (V24): '+', '.join(bad[:4]))
     dry = height[1::2, 1::2] > 0
     if not dry.any() or dry.all() or height.min() >= height.max():
         errors.append('CoarseHeightMap lacks both dry land and sea')
@@ -200,8 +212,10 @@ def patch_island(path, verify_terrain=False):
     Spring S1 (tester 05.12.): every closed spring crater gets a second water object, a lake under the river head as in
     OG pool L01-q2 (spring_s1.py); every other node stays byte-identical.  SPRING_S1_OFF=1 = (None, []) as before."""
     if not RIVER_FIT:
+        import kontor_v29
         if verify_terrain:
-            report = check(path)[0]
+            # the V29 Kontor gate runs below on the stamped bytes (the stamp is the last write)
+            report = check(path, kontor_gate=not kontor_v29.ON)[0]
             if report['errors']:
                 raise ValueError(f'{path}: ' + '; '.join(report['errors']))
         import spring_s1
@@ -209,7 +223,17 @@ def patch_island(path, verify_terrain=False):
         binary, reports = spring_s1.patch_bytes(path.read_bytes())
         # Spring S2 (tester 05.12.): close ONLY the rim breach of the craters S1 could not fill, then the S1 lake;
         # writes the changed mesh tiles / height pages in _gamedata.  SPRING_S2_OFF=1 = the S1 result.
-        return spring_s2.after_s1(path, binary, reports)
+        binary, changed = spring_s2.after_s1(path, binary, reports)
+        if kontor_v29.ON:
+            # V29 (tester 05.12. 18:54): AreaIDs 1 -> 8193 under pivot + track of every harbour curve, then the gate
+            stamped, rep = kontor_v29.stamp_bytes(binary if binary is not None else path.read_bytes())
+            print('v29 kontor stamp', {k: v for k, v in rep.items() if k != 'gate'}, flush=True)
+            if rep['gate']:
+                raise ValueError(f'{path}: V29 Kontor gate: ' + '; '.join(rep['gate'][:4]))
+            if stamped is not None:
+                binary = stamped
+                changed = list(changed or []) + [dict(v29=rep)]
+        return binary, changed
     import rda_writer
     from native_io import db
 

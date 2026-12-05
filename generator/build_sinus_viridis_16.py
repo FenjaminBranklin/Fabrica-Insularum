@@ -732,6 +732,20 @@ def main():
                 assert rda_writer.read_rda(binary) == payloads
                 native.write(DEST/(STEM+'.a7m'), binary)
     if VERSION not in ('1.9', '1.10'):
+        # V24 (tester 05.12. 16:15: the Kontor works per harbour curve, not per island): EVERY Coastline /
+        # StartCoast id names the sector of its own first point, also ids the V18 pass skips (no OG flag); the
+        # hook asserts it for S / M / VS / VM.  V24_OFF=1 = old.
+        import kontor_v24
+        import sector_ids
+        if kontor_v24.ON:
+            slot_stats['v24_curve_ids'] = kontor_v24.export_hook(game, meta, sector_ids.world_side(game, SIZE))
+            print('v24 curve ids', slot_stats['v24_curve_ids'], flush=True)
+            if isinstance(slot_stats['v24_curve_ids'], dict) and slot_stats['v24_curve_ids'].get('reassigned'):
+                payloads['gamedata.data'] = db.build(game)
+                binary = rda_writer.write_rda(payloads)
+                assert rda_writer.read_rda(binary) == payloads
+                native.write(DEST/(STEM+'.a7m'), binary)
+    if VERSION not in ('1.9', '1.10'):
         # V19 (tester 05.12.: after R5 only VS-0427 has a Kontor): a7minfo StartCoastDirection inside the window of
         # every Kontor-YES island (1.543-3.165); S / M / VS / VM outside it get the OG value of their size.
         # Runs after startcoast / V18; V19_OFF=1 = old value.

@@ -1,0 +1,18 @@
+name: Feature request
+description: Suggest a change to the island generator or map workflow.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe your workflow and where it gets difficult.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested change
+      description: Explain what you would like to see and how you would use it.
+    validations:
+      required: true

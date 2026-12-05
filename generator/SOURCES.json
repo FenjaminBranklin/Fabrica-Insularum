@@ -1,0 +1,676 @@
+{
+  "workspace_base": "477d8898bfe497f85ff88788ce7b12f2da85315f",
+  "previous_zip_sha256": "dfbfcff577cc29b8f9f26c4519e66300f83a1caf0c4ed9ab2c1a2e565848ec7e",
+  "patches": [
+    {
+      "name": "01-r4-ships.patch",
+      "sha256": "1a22eb1b631360996aae8bcd074f277db78566d9d21c7e8afc6a9aed16619a70",
+      "portable": "01-r4-ships.patch"
+    },
+    {
+      "name": "02-v13-edge.patch",
+      "sha256": "ec2b903073de17fd2d5225053857d306db0ffd264216dd4b73107a48516b698d",
+      "portable": "02-v13-edge.patch"
+    },
+    {
+      "name": "03-v11-structure-gate.patch",
+      "sha256": "607ec95230789e33be1d04a662c21f82980154e43d82428293f625746268fc13",
+      "portable": "03-v11-structure-gate.patch"
+    },
+    {
+      "name": "04-shipv18.patch",
+      "sha256": "efdd7bccb94609e51509434a8c0d9e0fa64b9cbfb5872e2afe16d3cdebb4a748",
+      "portable": "04-shipv18.patch"
+    },
+    {
+      "name": "05-gui-gallery.patch",
+      "sha256": "368079041faac47efdcba49511eef674d2966d916804a66297fd3d7d0d20281a",
+      "portable": "release-r5/patches/portable/05-gui-gallery.patch"
+    },
+    {
+      "name": "06-shipv19.patch",
+      "sha256": "4ff9c2c497edf9a19a4b92b6d43656cefc0d7c05bf3c27ae8d32d7fe847c33d0",
+      "portable": "06-shipv19.patch"
+    },
+    {
+      "name": "07-update-check.patch",
+      "sha256": "4a0fe667c0f448b76e8236cc9bab30ec59d55e05689b66baee6aacf490e2154a",
+      "portable": "patches-portable/07-update-check.patch"
+    },
+    {
+      "name": "08-spring-s1.patch",
+      "sha256": "075db75f569d4505940eba111b2458c7ecc18cad42df1fcf0cc89ee18305d42b",
+      "portable": "08-spring-s1.patch"
+    },
+    {
+      "name": "09-spring-s2.patch",
+      "sha256": "613f23fd438d1568ba7f296d53b69cf82b647ca4bec068c73dec760309fa8503",
+      "portable": "09-spring-s2.patch"
+    },
+    {
+      "name": "11-shipv24.patch",
+      "sha256": "bc147af9cf122249c3bb2dc98d85a66774410e1327aa9d79966353a0ef368a28",
+      "portable": "11-shipv24.patch"
+    },
+    {
+      "name": "12-shipv29b.patch",
+      "sha256": "f20fc4ac3f1e67e49cfc5a2d6ac62dd03cebe284d362dd9349633c54974509c0",
+      "portable": "12-shipv29b.patch"
+    }
+  ],
+  "sanitized": 62,
+  "files": [
+    {
+      "path": "a1_sheet.py",
+      "sha256": "e980da95621f1622088ab3529be7bc02abe33d6eadac0e4f16161c17d33dd260"
+    },
+    {
+      "path": "annoscene.py",
+      "sha256": "21a1f08ecbf5794ac654285f46425fdd6471f109e95a87b8e3af9c50afe477fb"
+    },
+    {
+      "path": "appenv.py",
+      "sha256": "b48c4cde99d51b885a2c9fe5d4d9456fc5c4c3dcb053e4b1be568773c9609acf"
+    },
+    {
+      "path": "bc.py",
+      "sha256": "42e98a0d3ffdb06e0308832f321b027bd308f2e4dad48ad2b7eee34998310402"
+    },
+    {
+      "path": "boden_t1.py",
+      "sha256": "0f69c947dd80c977fb52c11ca3e582453b4079c144e8eff64d5e1abc9da10e4a"
+    },
+    {
+      "path": "build_sinus_viridis.py",
+      "sha256": "9ca41ec0c536d879b532c15ba3038e4dd66e0c679c38c627ca2597f0537d8edd"
+    },
+    {
+      "path": "build_sinus_viridis_15.py",
+      "sha256": "a3e863559e3ce56cf6d6cff1b6ec941e2db882fe5f07a56e53fef1b0c69674fc"
+    },
+    {
+      "path": "build_sinus_viridis_16.py",
+      "sha256": "8f5ffd3e47a73487127f95c2d0fa89167795d00b9f29e8e1188403031fd71854"
+    },
+    {
+      "path": "cleanup_work.py",
+      "sha256": "4fb259505b61bc09cd85794528910fc0ea89dd3bff4e790e62f9dea885be6e47"
+    },
+    {
+      "path": "cliffcheck.py",
+      "sha256": "a53342fc68795b144b471d255694f7b440ead9417a8c01daa4cc2887cbc1e460"
+    },
+    {
+      "path": "coast_og.py",
+      "sha256": "42fd8c1f65cff8b7b83c623c54f97b90f2b0e452f0536c689c9613ad2d5377e9"
+    },
+    {
+      "path": "coast_v111.py",
+      "sha256": "45001c896e5b9ddda0d57b2a1101170e471f6e74474d71473c61cb2a0264c272"
+    },
+    {
+      "path": "coast_v17.py",
+      "sha256": "f8af31d61aba9ba4854016e0429c49faab8422f9d9294657702336b5f6fa8fe0"
+    },
+    {
+      "path": "coast_v19.py",
+      "sha256": "a6685e33bb5d33496468881ac07b0e68ff8940bf161f003bdaf698d07d9877b6"
+    },
+    {
+      "path": "coastcheck.py",
+      "sha256": "e672632084639815248ea9f51266da93f8fc1196443df89a293fdcf87579182c"
+    },
+    {
+      "path": "coastfill.py",
+      "sha256": "2e734d4f648d9cb0f954615297daef73e2600e43245f473778cb42251322f9ea"
+    },
+    {
+      "path": "coastsplit.py",
+      "sha256": "30e9d20733e1e41e5484732beed2ef0dc0b3bad4f0a135865f8042a7ba46f3a8"
+    },
+    {
+      "path": "debug_testmodus.py",
+      "sha256": "4572e97fb05937a0eb027364d81d0680730c52e7f06040d702de290d332b9f66"
+    },
+    {
+      "path": "derive_og.py",
+      "sha256": "a1a0e806dc2e36f2267575313f4918bb49c65077bc02f6538e037eaac137b3dc"
+    },
+    {
+      "path": "dlc_n1.py",
+      "sha256": "68999b17dfc80d8e1905b056c07d80050fc15237fbe4c47cfeb82463516cdf17"
+    },
+    {
+      "path": "dunecheck.py",
+      "sha256": "4be728f435b3fb1b334ec95a4d446a3a069c54ff6444ec20c626d19fd78b087b"
+    },
+    {
+      "path": "f1_export.py",
+      "sha256": "71bbba0938ab77ec26f0c71e04258cd21e281c1b8d920927c090d9ae9cd66f3a"
+    },
+    {
+      "path": "fluss_b1.py",
+      "sha256": "51789d21c037b82187f13322a234f51c6e5e6bd65d28df68367462a8a94d2d7e"
+    },
+    {
+      "path": "fluss_f1.py",
+      "sha256": "c02cdf5731dd1a0f71a678239b9be8160a0635a365bd5aa03871e7f1ba3a0799"
+    },
+    {
+      "path": "fluss_f2.py",
+      "sha256": "810aa3056ca8df3b1fd19fb352b33b2f0180f99b4c00c566d7a5e03ba7698e81"
+    },
+    {
+      "path": "gamefiles.py",
+      "sha256": "f793105397d7b9b06c78d003a3c9b8e63bfa43626823c7b3d5c19c22007df311"
+    },
+    {
+      "path": "generate_sinus_viridis.py",
+      "sha256": "20c8c84846f4d329fb5e2e0a0edfd26d3e504b59997ee804fb28c9ad56eaaa81"
+    },
+    {
+      "path": "Generator GUI/app_icon.ico",
+      "sha256": "95440b68155df6d0a35c83cffdceb269b2f468f32a6a61d0c5d0bb84a79c6c41"
+    },
+    {
+      "path": "Generator GUI/generator_gui.py",
+      "sha256": "6ab04048859cf2789776c39497f68963d551126336b837a40deb4804471ce940"
+    },
+    {
+      "path": "Generator GUI/gui_advanced.py",
+      "sha256": "93b090bec2510ab4eba3c5a1645e65f323945d4f012f33591ecd1e5c36a86311"
+    },
+    {
+      "path": "Generator GUI/gui_i18n.py",
+      "sha256": "98c9c367773766ff4c009fa92d545bfd1abc2a1e65e6b152514d41d85e0a8111"
+    },
+    {
+      "path": "Generator GUI/gui_layers.py",
+      "sha256": "8a2cc4986041e98320abba5e2ac8d48162071363965d9f7b1f9fc8cddc1ac99f"
+    },
+    {
+      "path": "Generator GUI/gui_mods.py",
+      "sha256": "280c85d0d3ebcc2f94738ea029a4230669590b7cbd79394b53cd6f2cb7436f11"
+    },
+    {
+      "path": "Generator GUI/gui_p5e.py",
+      "sha256": "309081e6d1ee7e4e9275f5afa9269c8fedc8fa148b7c741b5dc7042183a4c238"
+    },
+    {
+      "path": "Generator GUI/gui_p5e_tk.py",
+      "sha256": "1838881583ed30eb245b98fe68a4402c39b7177b79a0e69aef3283e475ffcd2a"
+    },
+    {
+      "path": "Generator GUI/gui_preview.py",
+      "sha256": "137f66d98654a4aa9b62cb90406a7298f37b23a8bee694bf3751e7b0ad0e314b"
+    },
+    {
+      "path": "Generator GUI/gui_start.py",
+      "sha256": "90d042003567963f7ef18fe471bee4d675e1b3992aba6bf73954900fa872ce97"
+    },
+    {
+      "path": "Generator GUI/gui_start_info.py",
+      "sha256": "c0e9cf7360957fd41fc72411894265518fcc0d24054ab23fe7a424e2f7bb680b"
+    },
+    {
+      "path": "Generator GUI/gui_tabs.py",
+      "sha256": "331193e1b2014c3970c742795afc8468a7e58e08938bf0f859f9a6db4057f679"
+    },
+    {
+      "path": "Generator GUI/gui_theme.py",
+      "sha256": "ee7cf23984abd4bbd043d098375dd5747c00e0518f99b5ead964a6c13a1c2d3a"
+    },
+    {
+      "path": "Generator GUI/gui_worker.py",
+      "sha256": "752f197a1991d99a9cefeef21d39c9e5f1c4994c9e65f03f47c6ad9b961dd1ea"
+    },
+    {
+      "path": "Generator GUI/product.py",
+      "sha256": "b83e22dc7ed1921b30ac403c7598bbfc20e8f0b9801fad005dd5686004a827f4"
+    },
+    {
+      "path": "Generator GUI/release_gui.py",
+      "sha256": "6a12e2b6fb2b98f4247d9d13c70061065b3ef91d9d4e5d73d244c221aca7d7f3"
+    },
+    {
+      "path": "Generator GUI/seedcode.py",
+      "sha256": "e2311792d7330e47618c43b46ada01a17383ae9c4e44434417ae0cca19b78d9d"
+    },
+    {
+      "path": "Generator GUI/update_check.py",
+      "sha256": "be3231fcdaa58c2ed876677529fee53751c1aa9e4a96ea1488342c13fd7c17fe"
+    },
+    {
+      "path": "generator_v3.py",
+      "sha256": "e080b23fa001ca73d02bbf873d123674540f4db670fd1ad41c577502417459f2"
+    },
+    {
+      "path": "groessen_r3.py",
+      "sha256": "1d2a5b26efe95ccd7c1533cb28d34c25e5074e4bf66bc32fa73adcf13028b962"
+    },
+    {
+      "path": "ground_v19.py",
+      "sha256": "233cecd6e67569f94910255fe2f431174732f839bced4ffe04741c9c94de509d"
+    },
+    {
+      "path": "grund_g1.py",
+      "sha256": "dbff0589aba0e8d4257cae4d45c8c933ebfbbee46cdb4712b19f4ffe62591199"
+    },
+    {
+      "path": "island_terrain.py",
+      "sha256": "a68f82ac14810084c647160b8472ea4ab7ef40d9f534cd6996972918f2b7f058"
+    },
+    {
+      "path": "island_v16.py",
+      "sha256": "c1f2d108eebaafcd2263d06a2e4a18fc1c08bf6e0e4da5785004d3d11ef833a3"
+    },
+    {
+      "path": "karte_r5.py",
+      "sha256": "e6f4c7980c18b0533f371bda8638f65e80642821565bd32df75169523b0fb115"
+    },
+    {
+      "path": "konstrukt_a1.py",
+      "sha256": "efe9be8dcab2f3d6209540778d41a582e866b17a101638ff7084b60f91b26cc9"
+    },
+    {
+      "path": "kontinent_r4.py",
+      "sha256": "1260d911b47a78ceefa478642f7683f52d3c710220c70398506786feb65df2ad"
+    },
+    {
+      "path": "kontor_k2.py",
+      "sha256": "16e20cf7652e6506f77f52cd66e01746300a7e098b945f3460565dc764154c6b"
+    },
+    {
+      "path": "kontor_v19.py",
+      "sha256": "d4f90771b7f0aed04a7c3928d8fff572f091b54416558f5f5afe8e408e527673"
+    },
+    {
+      "path": "kontor_v24.py",
+      "sha256": "f59c2223b0e1fa66d9b78278136d4d426823751e81cb244282f99b057b78be99"
+    },
+    {
+      "path": "kontor_v29.py",
+      "sha256": "da15f5d329d08cdbac2b52213c991434b7443294f783443a570e4ab39a2b8f0e"
+    },
+    {
+      "path": "kueste_k1.py",
+      "sha256": "b16c7c4d180c80faf8e3522315634e75f28db48a5a5431b2dfe49c4d271ce938"
+    },
+    {
+      "path": "layouts_v14.py",
+      "sha256": "babf47cde9714adf600326d24fe223586bce5587a1b198516ca1981b5942b7ad"
+    },
+    {
+      "path": "makro_v2.py",
+      "sha256": "4abea1dadac1f0f4d5f0c3e8da4c687dcd24b201f5697d052771fd37b6909f0c"
+    },
+    {
+      "path": "minecheck.py",
+      "sha256": "e45f094f59c7747ba6bae566558e5e07178fc97ecb02269825be112b717e4a28"
+    },
+    {
+      "path": "minen_f3.py",
+      "sha256": "f911134979f64d8a5c48c4de85ea5adfdd4625aae832559df179702922880745"
+    },
+    {
+      "path": "module_m1.py",
+      "sha256": "e30b745b63268372846fafa5c56141376c4f9dccb7101d6aac42f935983b34ef"
+    },
+    {
+      "path": "muendung_g2.py",
+      "sha256": "806455109027a902425682c7eca9d0f872680112c9fabd8c08b234722c504d30"
+    },
+    {
+      "path": "objects_v110.py",
+      "sha256": "7ee35ce7ab42cb4a601d63804a6726904e74950d96c6a9c8b1f825dd4cdb72a3"
+    },
+    {
+      "path": "objects_v111.py",
+      "sha256": "f5f904655ea6bb3fd4a320d2349f325d8de83e02de53cdcfc0f44fd102c531f4"
+    },
+    {
+      "path": "objects_v17.py",
+      "sha256": "c1039bd6378ff9e71c17a6407a0549056241a3e3fcfab8a272a9a370ec0cca78"
+    },
+    {
+      "path": "objects_v19.py",
+      "sha256": "44e32b4d486d75f94964673c9a5a76441714797280e82038aff11dd9b235bb70"
+    },
+    {
+      "path": "ogdata.py",
+      "sha256": "e7a04001be1ae39ae94e510b5bbc4565a13d7f3379483fc2d4ee730f8e04b37a"
+    },
+    {
+      "path": "optik_r1.py",
+      "sha256": "68480c027a0f7172028df8cb85a5999a371d966a96730d4f11a51dc6ee83c0c3"
+    },
+    {
+      "path": "p2a_window.py",
+      "sha256": "c527cebe6c99e4fa662d395f17eaeb5433ea8c0d724cb80164ef240f39e517c2"
+    },
+    {
+      "path": "p2b_cache.py",
+      "sha256": "a27bd91f75ef7661d9d6e217caae5e3d8b85e10860000ba34b1f887a6997b801"
+    },
+    {
+      "path": "p5b_fit.py",
+      "sha256": "28fa76bf6845a6b3f69f217bc524fd7b8b822758728f6614ead3447c9f597cbd"
+    },
+    {
+      "path": "p5d_par.py",
+      "sha256": "8d5c2f7bd95c945e4088f7d25432385e4cf397f48613d9255efb708fe7bb6ae9"
+    },
+    {
+      "path": "p6_fast.py",
+      "sha256": "bfaf452ab5718a99c9cb44df4a40ac210d1cc7af7e818de926f721c0909a1a57"
+    },
+    {
+      "path": "p7_fast.py",
+      "sha256": "b61f9de216e7cb46b08d4e9766c0a1c742978a30ad404ff94fc5dbe78b54dad6"
+    },
+    {
+      "path": "p8_fast.py",
+      "sha256": "4f4bdf87cb4e2e62d45e787dfe81d14a2b9bf0000c24bf82771a88b2dde9c3e5"
+    },
+    {
+      "path": "plateau_b3.py",
+      "sha256": "33a61f745629c83081fe75bc7338b567531094e1f8dc8d4df9162b28aea2a5e0"
+    },
+    {
+      "path": "prepare_data.py",
+      "sha256": "0792402fc60aaf0c07d993d806e95680709d4e708f5caebf7ddb1ed8c7e676c9"
+    },
+    {
+      "path": "quelle_f1.py",
+      "sha256": "ea74ef0decaf2921ef3c28b305a2e1a621a0a563e99583b8c183c3c2d8e205a9"
+    },
+    {
+      "path": "raender_b2.py",
+      "sha256": "3674122786e20e72cae2d6761a274ff65fd09bf1f312cefaa349b20101babb6f"
+    },
+    {
+      "path": "raster8.py",
+      "sha256": "96fa97364086b0c381068b8485145d7c1a0ec694397d555954a3912680cfeefd"
+    },
+    {
+      "path": "rda_read.py",
+      "sha256": "31518952fbed0d11a2e2827dba1f450536dd667aba7871be32d72604364f75b0"
+    },
+    {
+      "path": "refdata/game_files.json",
+      "sha256": "55d73d24998e5348e2ec5dcaac511b677f371f28ab656e416515eacb32603426"
+    },
+    {
+      "path": "refdata/work/gen2/og-stats.json",
+      "sha256": "f95decdf849de1fd41c0296cf3d8fa9c756394df7c7b6ac57467b545b3c6a2b6"
+    },
+    {
+      "path": "refdata/work/gen3/og-gates.json",
+      "sha256": "ccad7a5045ab674cceeaf21370b01a22fe49d8c3230b43a4d90827b047527b30"
+    },
+    {
+      "path": "refdata/work/og-cache/tint-classes.npy",
+      "sha256": "026a035e619598dd461bc3f42a48778b40d927c2b4f468fd082563c8f774a681"
+    },
+    {
+      "path": "refdata/work/r4/rockmap.json",
+      "sha256": "f85f88db04b549b913137c2f14030294df7aab671af510708ee76cde402d78d8"
+    },
+    {
+      "path": "refdata/work/v16-table.npy",
+      "sha256": "9e2fe2dbb5ac7defb63ae764ad86855fc469cc60943bc25c0aa6f16e03b2c1a9"
+    },
+    {
+      "path": "render_island.py",
+      "sha256": "7a047e6e96f55560021fa7b6af296a65803ec648af376ff5b99b0fcdc3d6db12"
+    },
+    {
+      "path": "river_surface.py",
+      "sha256": "e88ec583dda37c2de64162033cd4e7ac89193df3c75d63489c77550656a10b1e"
+    },
+    {
+      "path": "rivers_v16.py",
+      "sha256": "54fac30cbc0bdda96b1b926f8b85dbe2e9ff414ab352909586185123dd8410e0"
+    },
+    {
+      "path": "run_v16.py",
+      "sha256": "21f5c5efaee04bc69bf4abc046cc1a304f6f8f9691df5f5d342506abfef6e4b1"
+    },
+    {
+      "path": "s1_fast.py",
+      "sha256": "69f51e141b7f094e9d7c867d93032667fe8055a6fc81610c1cfc5fd5e0dcc9e3"
+    },
+    {
+      "path": "sea_edge.py",
+      "sha256": "1ca6e5f0d6ed0a065bc5651903094c1e01faa43eb0c4cd36c768cd90abe9a85e"
+    },
+    {
+      "path": "sea_layers.py",
+      "sha256": "4ac1d5e10b546df1775e626aa8a89cac4dacc1994ce3c3eba61bc2487e52dff0"
+    },
+    {
+      "path": "sector_ids.py",
+      "sha256": "8229c41fa10a87942e63186e946bcce2694cf95f06d18d591ff023f59b07e9e8"
+    },
+    {
+      "path": "selftest.py",
+      "sha256": "bc30195ea479a7b89f48223c1324d62c572875d79864b3cf079eab838dd05742"
+    },
+    {
+      "path": "ship_m2_water.py",
+      "sha256": "b290d49c32cc9cb8109f939092ef95a256d8e31233f318504b69ef01542946e9"
+    },
+    {
+      "path": "ship_m3_mouth.py",
+      "sha256": "cb5f2e740c020f91e4657ac9e1f45febedb5ccd7d57287ab8880045aacd4bb3c"
+    },
+    {
+      "path": "slotcheck.py",
+      "sha256": "09e3a9e8f25d000cab02e8cf9c1a6ccf1ca71959a6a0fe960bf3dca41e3dca02"
+    },
+    {
+      "path": "slotfree.py",
+      "sha256": "af52b9ceadc5e96a32ad8e18e98de527218c363fcba1486e00cf6a43fb502ece"
+    },
+    {
+      "path": "slotfree_search.py",
+      "sha256": "3d6b255cc814a214c9240ac4c7df46ceb6e4019809fdb3246887ae91c3a5e66e"
+    },
+    {
+      "path": "slots_a3.py",
+      "sha256": "abfa64e9c5747d11cd1b769797632575d82a9a22f2ad6cd6bb7dd349d3f5803a"
+    },
+    {
+      "path": "slots_r3b.py",
+      "sha256": "89d6921f4babe40b474dc9f8a3130efd8e22adfe74608ed5676162f3f9eadce3"
+    },
+    {
+      "path": "slots_v112.py",
+      "sha256": "a9308e4edfdf768680f8db563af5e16aa920e89a7593624900e20d778cdb7dee"
+    },
+    {
+      "path": "slots_v2.py",
+      "sha256": "22776ae298da7a54efeba24e80d5bc540913312926019e7592461c1551653ce9"
+    },
+    {
+      "path": "spring_crater.py",
+      "sha256": "d18a24b90fb2204fb43a016089bc86c3789634e1cf66ad7638cc9616561f3333"
+    },
+    {
+      "path": "spring_s1.py",
+      "sha256": "7b2be5ab34088ae5efbf4e4d7e75ea4c1f098c2b291f5dde0985066c439fa9d0"
+    },
+    {
+      "path": "spring_s2.py",
+      "sha256": "64d172809743a896e57a755be0a635fb6dc0b66a195075b9e45ec413b0709d65"
+    },
+    {
+      "path": "stadtkern_r3b.py",
+      "sha256": "2875e46ccc6a250dea1607ee2fa8dc93a6b7f41ded0ccc5870e3358605ee6a85"
+    },
+    {
+      "path": "startcoast.py",
+      "sha256": "9485cb99cd6749ddd6968c86ecbb621c4b147eeb61532abfffaa0967f6decc7b"
+    },
+    {
+      "path": "startkontor.py",
+      "sha256": "231961b3d7ea6ae62bec1942fcd294979658467ef40fd6a0d214bdd474b65bec"
+    },
+    {
+      "path": "strasse_a2.py",
+      "sha256": "686993153ebc01b596f1afb01ab4b24a7106def1f8e88fdad0de0446255bbaa4"
+    },
+    {
+      "path": "structcheck.py",
+      "sha256": "de5a0270cc4c64238d5c3055a7792bcc98984c690df98852aaaf6bb4c538c418"
+    },
+    {
+      "path": "tamper_bridge.py",
+      "sha256": "2836d817ff5ac63ae2e8fc1727858cc70d373367d8554a193c21ea69abaf00b2"
+    },
+    {
+      "path": "terrain_v14.py",
+      "sha256": "b654698e6a11ca23269eb13a6d6da01d5499ab0444bf9215adf70cf492109a46"
+    },
+    {
+      "path": "terrassen_a2.py",
+      "sha256": "452f7b5595f8c81ce908f69fb75459907f78178667bf41cc6bad647032af8fd7"
+    },
+    {
+      "path": "test_v24.py",
+      "sha256": "af45cc169573851adb4cd26cc383410258e3e604efe8e1afaefba0ad8b3eeeb8"
+    },
+    {
+      "path": "test_v29.py",
+      "sha256": "cf9abaa77d6f44888ef3e526eb0bd1bf34542d89c4cbc5bbb9777738d31c5b04"
+    },
+    {
+      "path": "vendor/island-feasibility/filedb_io.py",
+      "sha256": "29dbb4ff6b01f1dfc47e4406e0536147b790c814c40044474fb06d0fb243c8bd"
+    },
+    {
+      "path": "vendor/new-island-generator/native_io.py",
+      "sha256": "10c08b78b43bb1bfc4aa5dec8e05da5c704bde3466b69e0cc0d7add4d82652ac"
+    },
+    {
+      "path": "vendor/tamper-skeleton.zip",
+      "sha256": "897b802fced1b060416282412b0747e77cc56a1d50442735b04e6e7704362231"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/_version.py",
+      "sha256": "20ff34b3afcdae2d883bf48d279ef9c640cff3f232d368a19ae78d279f1d8f06"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/app_window.py",
+      "sha256": "a1d5dbe92d466f80dfae68f19e098eb780b372fb135dd41f2fda4ee57b2f25ef"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/canvas_view.py",
+      "sha256": "56c5e3e7a39631e095372641226d152d8b4d6c2aa94b9bd5b867e2269328971e"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/config.py",
+      "sha256": "dfbcef01897bdb81597978ab830982b4a38cdef6118aaf7afc4dcae631101dca"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/data/interpreter/a7tinfo.xml",
+      "sha256": "6b8f8bc8a1bdbf15cf305fd38fb78717bde7032f194e66c5f29b2ffb4fb0d01c"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/dialogs.py",
+      "sha256": "7ddbcfebe12fe359756311819f20a23a2213323ab4b322085a5d0fae50ff7288"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/fertility_registry.py",
+      "sha256": "6011624ee5425367c7129b8134baa4f67fb94fe53da233a3f81aef3e6f04b9c5"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/fertility_set_registry.py",
+      "sha256": "656cbbd88eef35a7fc23eb0a5d1c37b72f133141a22014324f0a68ed93708924"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/filedb_handler.py",
+      "sha256": "f4f3cbff90fa2ddaf35c228f9c18d5908c7a0f63a3ada7ead5f948c73990e72b"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/import_dialog.py",
+      "sha256": "50603ee7a07a83adbb3bba70fcbca587d0ccfd3dc1e0b15498e84fd880cc0e31"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/island_registry.py",
+      "sha256": "79ff5b59841c19ba9eefccfa4b6a29a0a3ccc9e9bc76f0cf46459b288e301118"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/LICENSE",
+      "sha256": "0318e83d30ec056d8e5206d411df16556003fdfa00dff279142406850d58a76a"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/mod_exporter.py",
+      "sha256": "5acfa9469507d39bca5764b0f2cbf7939ef7717113435979f995240e47696d4c"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/models.py",
+      "sha256": "9694fa00102e80d370dd83f5bd3b49ddb519ddf57e1042887f395d703324ff50"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/rda_handler.py",
+      "sha256": "895f5627fe39119154fd3f47d64afb7785f19a27099260a212554f21def78fc3"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/rda_writer.py",
+      "sha256": "b380a36ba036355a4720a33e0cecd83e17597f48cef8d3c004430568ccc8f2d7"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/README.md",
+      "sha256": "390ba1e7fe359fcf39d5844603a176e2a183eed4c45854be750dac92f078a6aa"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/README_de.md",
+      "sha256": "e382da8b77a02146087985575b50b6d5872f2ad879250c5fd297e1a9b639b8d9"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/settings.py",
+      "sha256": "1651bbcc315c8a3643c8d3a8ff10226993759a6405d90a562bc4d3811e5c9743"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/terrain_builder.py",
+      "sha256": "76cd2c3207217e07add588b2f050b88cab09b868b6c75f3505d159979eec4d6a"
+    },
+    {
+      "path": "vendor/tamper-source/Anno-117-Map-Editor-main/xml_io.py",
+      "sha256": "0536d19d27cb2ae0f9c671f3d4b2fd824cd02d804019c1a333097a0ab8220a42"
+    },
+    {
+      "path": "vorrat_p5c.py",
+      "sha256": "1d49d2daf2f171ce80d69c636b0f4329400581ac5059fddf1c02945604aa0a1f"
+    },
+    {
+      "path": "vs_layout.py",
+      "sha256": "65bf9d011408cc6e1c158601afe909d1dac99b4eb75d6c490a0ee665b7b55319"
+    },
+    {
+      "path": "vulkan_b4.py",
+      "sha256": "0147447f787b0d7250c7118e4c06ccb7c641a94d75ae9e80744041dd662e1d2c"
+    },
+    {
+      "path": "vulkan_r4.py",
+      "sha256": "033d30bcd57bbc41f8576da6c64024755366fcd90547c95505f12fd8d41bf4b3"
+    },
+    {
+      "path": "waende_f1.py",
+      "sha256": "f32588d1ee6c010117b2159988ee9e743e86ba4520bc8910b1f3ae70a39b0c0f"
+    },
+    {
+      "path": "water_v111.py",
+      "sha256": "2aedeedaa6f6c2b43ba7ecd396c8a5bd88f3d6847e84db2ddc26ad5191bf0446"
+    },
+    {
+      "path": "zugang_f3.py",
+      "sha256": "63fe87fe4aefc872fae877faf083f62c76a4ae4c3050f378ea93e7b1a1e5cca2"
+    },
+    {
+      "path": "zusatzinsel.py",
+      "sha256": "e8f2c5911100ca4a9f86f0f65dbd212534b5ca06835f4d009b37040e039da252"
+    }
+  ]
+}

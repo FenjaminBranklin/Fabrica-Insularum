@@ -30,7 +30,7 @@ VENV = BUILD / 'venv'
 DIST = BUILD / 'dist'
 APP = DIST / 'Fabrica-Insularum'
 VERSION = (REPO / 'VERSION').read_text(encoding='utf-8').strip()
-DOCS = ['README.md', 'RELEASE-NOTES.md', 'BUILD.md', 'LICENSE', 'RECHTSHINWEIS.md', 'THIRD_PARTY_NOTICES.md', 'VERSION']
+DOCS = ['README.md', 'CHANGELOG.md', 'BUILD.md', 'LICENSE', 'LEGAL.md', 'THIRD_PARTY_NOTICES.md', 'VERSION']
 GAME_EXT = {'.a7m', '.a7t', '.a7te', '.a7minfo', '.a7tinfo', '.a7me', '.rda', '.dds', '.tmc', '.ctt', '.cfg', '.ifo',
             '.fc', '.rdm', '.rdp', '.cdf'}
 SKIP_DIRS = {'__pycache__', 'Generator Seeds'}       # anywhere

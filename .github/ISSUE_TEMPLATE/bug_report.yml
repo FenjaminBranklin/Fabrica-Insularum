@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a generator, export, or in-game issue.
+title: "[Bug] "
+body:
+  - type: input
+    id: generator_version
+    attributes:
+      label: Fabrica Insularum version
+      placeholder: "0.12.3"
+    validations:
+      required: true
+  - type: input
+    id: game_version
+    attributes:
+      label: Anno 117 game version and DLC
+      description: Include the game build and whether Prophecies of Ash is enabled.
+    validations:
+      required: true
+  - type: input
+    id: island
+    attributes:
+      label: Island or map
+      description: Include the island class and seed, plus the Latium map type and seed if relevant.
+      placeholder: "L-0005, base-game 3072 map, seed 42"
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Steps and behavior
+      description: List the steps that reproduce the problem, what you saw, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot and logs
+      description: Attach a screenshot if the problem is visible. For a Kontor issue, show the coast and placement preview. Remove personal details from screenshots and logs.

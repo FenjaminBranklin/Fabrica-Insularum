@@ -14,7 +14,7 @@ Rules (FAIL = exit code 1):
   path      path of runtime or game-derived data: generator/work/, og-decoded, og-islands, og-minfo, game-extract,
             decoded/, tpl/, m1/lib, xl04*, render-tex, render-props, Generator Seeds/Karten, installed mods
   mod       a generated mod (modinfo.json + data/) inside the package
-  docs      README.md / README.en.md / LICENSE / THIRD_PARTY_NOTICES.md (with TAMPER) / RECHTSHINWEIS.md missing
+  docs      one or more required release files are missing (including CHANGELOG.md or LEGAL.md)
 Reported, not failing (WARN):
   table     shipped own measurement tables (refdata/work: numbers measured on the OG islands, no game file);
             listed explicitly with size so a reviewer sees exactly what they are
@@ -54,8 +54,8 @@ ALLOWED_TABLES = {  # own measurement tables (statistics of the OG islands, no g
     'generator/refdata/work/r4/rockmap.json': 'own roman -> DLC01 rock prop pairing (asset path names + own bounding-box match, no game file content)',
     'generator/refdata/game_files.json': 'list of the original files to read: path, size, SHA-256 only',
 }
-REQUIRED_DOCS = ['Fabrica-Insularum.exe', 'README.md', 'RELEASE-NOTES.md', 'BUILD.md',
-                 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'RECHTSHINWEIS.md']
+REQUIRED_DOCS = ['Fabrica-Insularum.exe', 'README.md', 'CHANGELOG.md', 'BUILD.md',
+                 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'LEGAL.md']
 TEXT_EXT = {'.py', '.md', '.txt', '.json', '.cmd', '.ps1', '.xml', '.cfg', '.ini', '.yaml', '.yml'}
 DEV_RX = re.compile(rb"[A-Z]:[/\\]+Users[/\\]+(?![<%{])[^/\\\s'\":]+[/\\]+|"
                     rb"Documents[/\\]+Codex[/\\]+20\d\d|/home/(?![<%{])[^/\s'\":]+/", re.I)
