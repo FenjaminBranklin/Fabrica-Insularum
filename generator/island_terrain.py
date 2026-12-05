@@ -196,14 +196,20 @@ def check(path, exhaustive=False):
 def patch_island(path, verify_terrain=False):
     """Return a verified replacement archive for the affected river splines.
 
-    (None, []) while RIVER_FIT is off (R1): every caller keeps the packed archive unchanged; verify_terrain still
-    runs the stored-terrain check."""
+    While RIVER_FIT is off (R1) the river splines stay unchanged; verify_terrain still runs the stored-terrain check.
+    Spring S1 (tester 05.12.): every closed spring crater gets a second water object, a lake under the river head as in
+    OG pool L01-q2 (spring_s1.py); every other node stays byte-identical.  SPRING_S1_OFF=1 = (None, []) as before."""
     if not RIVER_FIT:
         if verify_terrain:
             report = check(path)[0]
             if report['errors']:
                 raise ValueError(f'{path}: ' + '; '.join(report['errors']))
-        return None, []
+        import spring_s1
+        import spring_s2
+        binary, reports = spring_s1.patch_bytes(path.read_bytes())
+        # Spring S2 (tester 05.12.): close ONLY the rim breach of the craters S1 could not fill, then the S1 lake;
+        # writes the changed mesh tiles / height pages in _gamedata.  SPRING_S2_OFF=1 = the S1 result.
+        return spring_s2.after_s1(path, binary, reports)
     import rda_writer
     from native_io import db
 

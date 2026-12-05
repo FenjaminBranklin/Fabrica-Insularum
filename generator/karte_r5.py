@@ -799,6 +799,11 @@ def write_island_files(mod, isl):
         sc = startcoast.retrofit_in_place(a7m, a7m.with_suffix('.a7minfo'), isl['size'])
         if sc.get('sc_action') not in ('keep', 'class skipped', 'off'):
             print(f"sc start coast {isl['mod_folder']}: {sc}", flush=True)
+        import kontor_v19              # V19: StartCoastDirection inside the Kontor window (after the retrofit)
+        if isl['size'] in kontor_v19.SIDE_OF_CLASS:
+            v19 = kontor_v19.fix_file(a7m.with_suffix('.a7minfo'), kontor_v19.SIDE_OF_CLASS[isl['size']])
+            if v19['changed']:
+                print(f"v19 start coast direction {isl['mod_folder']}: {v19}", flush=True)
 
 
 def finish_island_export(mod, isl):

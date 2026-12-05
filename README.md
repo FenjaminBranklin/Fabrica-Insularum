@@ -25,6 +25,10 @@ Get the ready-to-run Windows build from the [Releases](../../releases) page
 `Fabrica-Insularum.exe`. The first-start wizard finds the game folder (or asks for the folder that contains
 `maindata/config.rda`) and prepares the original data locally under `generator/work/`.
 
+## Update notice
+
+The app checks GitHub once a day for a newer release; no data besides a standard web request is sent; can be turned off in Settings. A newer version shows a dismissible notice; Download only opens the release page in the browser. Nothing is downloaded or installed automatically.
+
 ## Requirements
 
 - Windows, 64-bit

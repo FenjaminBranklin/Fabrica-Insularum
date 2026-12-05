@@ -731,6 +731,14 @@ def main():
                 binary = rda_writer.write_rda(payloads)
                 assert rda_writer.read_rda(binary) == payloads
                 native.write(DEST/(STEM+'.a7m'), binary)
+    if VERSION not in ('1.9', '1.10'):
+        # V19 (tester 05.12.: after R5 only VS-0427 has a Kontor): a7minfo StartCoastDirection inside the window of
+        # every Kontor-YES island (1.543-3.165); S / M / VS / VM outside it get the OG value of their size.
+        # Runs after startcoast / V18; V19_OFF=1 = old value.
+        import sector_ids
+        import kontor_v19
+        slot_stats['v19_scd'] = kontor_v19.fix_meta(meta, sector_ids.world_side(game, SIZE))
+        print('v19 start coast direction', slot_stats['v19_scd'], flush=True)
     native.write(DEST/(STEM+'.a7minfo'), db.build(meta))
     shutil.copy2(bsv.REFERENCE/(STEM+'.a7me'), DEST/(STEM+'.a7me'))
     first, direction = ports[0]

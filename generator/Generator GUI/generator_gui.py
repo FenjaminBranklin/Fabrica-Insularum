@@ -28,6 +28,7 @@ import sys
 import threading
 import time
 import tkinter as tk
+import webbrowser
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
@@ -42,6 +43,7 @@ import gui_tabs                    # noqa: E402
 import gui_p5e_tk                  # noqa: E402  P5E: map-build progress rows + live gallery
 import gui_preview                 # noqa: E402
 import seedcode                    # noqa: E402
+import update_check                # noqa: E402
 from gui_i18n import T, num, yesno  # noqa: E402
 
 FROZEN = getattr(sys, 'frozen', False)
@@ -206,7 +208,8 @@ def save_settings(s):
     try:
         SETTINGS.write_text(json.dumps(s, indent=2, ensure_ascii=False), encoding='utf-8')
     except OSError:
-        pass
+        return False
+    return True
 
 
 def find_ws(settings):
@@ -580,6 +583,7 @@ class App(gui_tabs.TabsMixin, gui_p5e_tk.P5EMixin):
         self._show_dirs()
         self.refresh_mods()
         self.root.after(150, self.poll)
+        self.root.after(0, self._start_update_check)
         self.root.after(400, self.refresh_gallery)
         if seed is not None and self.ws is not None:
             self.seed_var.set(str(seed))
@@ -714,6 +718,73 @@ class App(gui_tabs.TabsMixin, gui_p5e_tk.P5EMixin):
         self.build_mods_tab(self.main_tabs)
         self.tab_index['mods'] = 4
         self.main_tabs.bind('<<NotebookTabChanged>>', lambda e: self._tab_changed())
+        self._update_header = head
+        self._update_banners = []
+        self._build_update_settings()
+
+    def _build_update_settings(self):
+        menu = tk.Menu(self.root, tearoff=False)
+        settings_menu = tk.Menu(menu, tearoff=False)
+        self._check_updates = tk.BooleanVar(master=self.root, value=self.settings.get(update_check.ENABLED_KEY, True))
+        settings_menu.add_checkbutton(label=T('Nach Updates suchen', 'Check for updates'),
+                                      variable=self._check_updates, command=self._toggle_update_check)
+        menu.add_cascade(label=T('Einstellungen', 'Settings'), menu=settings_menu)
+        self.root.configure(menu=menu)
+
+    def _toggle_update_check(self):
+        self.settings[update_check.ENABLED_KEY] = self._check_updates.get()
+        save_settings(self.settings)
+        self._show_update_notice()
+
+    def _start_update_check(self):
+        # The release overlay sets APP_VERSION from the package's VERSION file.
+        if not hasattr(self, '_update_results'):
+            self._update_results = queue.SimpleQueue()
+            self._available_update = None
+            version = '0.12.2' if APP_VERSION == 'N5' else APP_VERSION
+            update_check.start_check(version, self.settings, save_settings, self._update_results)
+        self._show_update_notice()
+
+    def _poll_update_check(self):
+        if not hasattr(self, '_update_results'):
+            return
+        try:
+            kind, data = self._update_results.get_nowait()
+        except queue.Empty:
+            return
+        if kind == 'error':
+            self.log_line(T('Update-Prüfung fehlgeschlagen: ', 'Update check failed: ') + data)
+        else:
+            self._available_update = data
+            self._show_update_notice()
+
+    def _dismiss_update_notice(self):
+        self._available_update = None
+        self._show_update_notice()
+
+    def _show_update_notice(self):
+        for banner in self._update_banners:
+            banner.destroy()
+        self._update_banners.clear()
+        release = getattr(self, '_available_update', None)
+        if release is None or not self.settings.get(update_check.ENABLED_KEY, True):
+            return
+        version, url = release
+        parents = [self._update_header]
+        start_page = getattr(self, 'start_page', None)
+        if start_page is not None:
+            parents.append(start_page.frame)
+        for parent in parents:
+            banner = ttk.Frame(parent, style='Panel.TFrame')
+            banner.pack(side='top', fill='x', before=parent.pack_slaves()[0])
+            self._update_banners.append(banner)
+            title = T('Update verfügbar', 'Update available')
+            ttk.Label(banner, style='Panel.TLabel', text=f'{title}: {version} -').pack(side='left')
+            ttk.Button(banner, text=T('Herunterladen', 'Download'), style='PLink.TButton',
+                       command=lambda: webbrowser.open(url)).pack(side='left')
+            close = ttk.Button(banner, text='x', width=2, style='PLink.TButton', command=self._dismiss_update_notice)
+            close.pack(side='left', padx=(6, 0))
+            gui_theme.tip(close, T('Update-Hinweis ausblenden', 'Dismiss update notice'))
 
     # ---------------------------------------------------------------- N5 progress panel
     def _build_progress(self, parent):
@@ -1533,6 +1604,7 @@ class App(gui_tabs.TabsMixin, gui_p5e_tk.P5EMixin):
 
     def poll(self):
         try:
+            self._poll_update_check()
             if self.job is not None:
                 while True:
                     try:
