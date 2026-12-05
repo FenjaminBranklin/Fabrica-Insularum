@@ -1,0 +1,109 @@
+{
+  "roman_island_extralarge_01": {
+    "plain_grade_p50": 0.126,
+    "plain_grade_p90": 0.184,
+    "plain_steep_share": 0.0,
+    "wall_share": 0.0276,
+    "peak_m": 47.5,
+    "land_blocked": 0.9987,
+    "open_sea_blocked": 0.0086,
+    "land_in_ocean": 100,
+    "ocean_free_share": 0.9914,
+    "dune": 0.144
+  },
+  "roman_island_extralarge_02": {
+    "plain_grade_p50": 0.098,
+    "plain_grade_p90": 0.177,
+    "plain_steep_share": 0.0,
+    "wall_share": 0.0208,
+    "peak_m": 30.7,
+    "land_blocked": 0.9954,
+    "open_sea_blocked": 0.0316,
+    "land_in_ocean": 380,
+    "ocean_free_share": 0.9684,
+    "dune": 0.143
+  },
+  "roman_island_extralarge_03": {
+    "plain_grade_p50": 0.129,
+    "plain_grade_p90": 0.206,
+    "plain_steep_share": 0.0001,
+    "wall_share": 0.0202,
+    "peak_m": 31.1,
+    "land_blocked": 0.9975,
+    "open_sea_blocked": 0.0102,
+    "land_in_ocean": 190,
+    "ocean_free_share": 0.9898,
+    "dune": 0.156
+  },
+  "roman_island_extralarge_04": {
+    "plain_grade_p50": 0.121,
+    "plain_grade_p90": 0.205,
+    "plain_steep_share": 0.0006,
+    "wall_share": 0.0819,
+    "peak_m": 58.9,
+    "land_blocked": 0.9972,
+    "open_sea_blocked": 0.0094,
+    "land_in_ocean": 296,
+    "ocean_free_share": 0.9906,
+    "dune": 0.142
+  },
+  "sinus_viridis_1.12": {
+    "plain_grade_p50": 0.126,
+    "plain_grade_p90": 0.19,
+    "plain_steep_share": 0.0018,
+    "wall_share": 0.042,
+    "peak_m": 43.5,
+    "land_blocked": 1.0,
+    "open_sea_blocked": 0.0,
+    "land_in_ocean": 2,
+    "ocean_free_share": 1.0,
+    "dune": 0.097,
+    "kontor": [
+      {
+        "centre": [
+          278.5,
+          419.5
+        ],
+        "kontor_positions": 94,
+        "best_pad_quay": [
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "centre": [
+          190.5,
+          375.5
+        ],
+        "kontor_positions": 36,
+        "best_pad_quay": [
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "centre": [
+          79.5,
+          170.5
+        ],
+        "kontor_positions": 109,
+        "best_pad_quay": [
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "centre": [
+          345.5,
+          186.5
+        ],
+        "kontor_positions": 44,
+        "best_pad_quay": [
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "buildable_land_tiles": 40163
+  }
+}
