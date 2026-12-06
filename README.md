@@ -10,6 +10,8 @@ Generate new islands and complete Latium maps from a seed, then play them as mod
 
 **[Download Fabrica Insularum for Windows](https://github.com/FenjaminBranklin/Fabrica-Insularum/releases)**
 
+Free, and it stays free. If you enjoy it, you can [support development on Ko-fi](https://ko-fi.com/marlkarx) ☕
+
 ## Features
 
 - **Seeded islands.** Generate small (S), medium (M), large (L), and extra-large (XL) islands for Latium, with coasts, rivers, mountains, mines, and fertilities. *Prophecies of Ash* adds small (VS) and medium (VM) volcanic islands.
