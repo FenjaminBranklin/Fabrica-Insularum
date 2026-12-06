@@ -778,9 +778,9 @@ def _generate(size, seed, do_export=False):
             print(why, flush=True)
             return dict(seed=seed, size=size, passed=False, failed=[why], attempts=[], p6=rej)
     res = r3.generate(size, seed, do_export=do_export)
-    if P8.on() and P6.capped(res):               # P8: VS / VM budget used up - P6 marker, no gate.json (as konstrukt_a1)
-        rej = dict(reason=res['failed'][0], cap=res['p6_cap'], cls=size, seed=int(seed), attempts=res.get('attempts'),
-                   times=res.get('times'), p8=P8.VERSION)
+    if (P8.on() or res.get('error')) and P6.capped(res):   # P8: VS / VM budget used up - P6 marker, no gate.json
+        rej = dict(reason=res['failed'][0], cap=res.get('p6_cap'), cls=size, seed=int(seed), attempts=res.get('attempts'),
+                   times=res.get('times'), p8=P8.VERSION, **P6.error_fields(res))   # hotfix 0.12.4 (#1): the error
         P6.write_marker(sd, rej)
         print(rej['reason'], flush=True)
         res['p6'] = rej

@@ -4,6 +4,24 @@ All notable changes to Fabrica Insularum are documented here. This changelog fol
 
 ## [Unreleased]
 
+## [0.12.4] - 2026-12-06
+
+Bug fix release. Islands that generated without a crash in 0.12.3 come out the same in 0.12.4.
+
+### Fixed
+
+- A crashing terrain step is now reported as an error with its traceback instead of a rejected seed. A crashed attempt no longer uses up the attempt budget, and the seed stops at once if the same error happens twice in a row ([#1](https://github.com/FenjaminBranklin/Fabrica-Insularum/issues/1)).
+- Stray files in `work/og-decoded` (for example `.DS_Store`, `desktop.ini` or `Thumbs.db`) are ignored with a warning instead of being loaded as islands. `prepare_data.py --check` lists them as a warning and still reports the installation as ready ([#2](https://github.com/FenjaminBranklin/Fabrica-Insularum/issues/2)).
+- Fixed the spring basin crash `closed breach without lake` on XL seed 7: S2 skips a crater that already holds an S1 lake. An error in the spring step can no longer abort the export; the island is exported without that basin and a warning is logged ([#3](https://github.com/FenjaminBranklin/Fabrica-Insularum/issues/3)).
+- Exporting an island again after the island check no longer fails with "mesh heights disagree". The check no longer writes spring basin files into the source build.
+
+### Known issues
+
+- Many seeds, especially small (S) islands, are rejected by the quality checks, and a rejected seed can take up to about 15 minutes. A speed and acceptance-rate fix is in progress.
+- Rocks on otherwise buildable land may be cosmetic.
+- Props near a raised spring basin rim can look partly buried, and the rim can be locally steeper.
+- A small height step may be visible where a spring basin meets the river.
+
 ## [0.12.3] - 2026-12-06
 
 ### Added

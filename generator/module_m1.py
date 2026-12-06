@@ -62,7 +62,7 @@ CLASS = {'extralarge': 'XL', 'large': 'L', 'medium': 'M', 'small': 'S'}
 
 # ------------------------------------------------------------------ OG islands (all 27)
 def og_names():
-    names = sorted(p.name for p in ogdata.DECODED.iterdir())
+    names = list(ogdata.NAMES)                    # hotfix 0.12.4 (#2): island folders only
     names += sorted(p.name for p in (BASE/'work/r3/decoded').iterdir() if p.name not in names)
     return [n for n in names if n.startswith('roman_island_')]
 

@@ -56,9 +56,19 @@
       "name": "12-shipv29b.patch",
       "sha256": "f20fc4ac3f1e67e49cfc5a2d6ac62dd03cebe284d362dd9349633c54974509c0",
       "portable": "12-shipv29b.patch"
+    },
+    {
+      "name": "13-hotfix-0124.patch",
+      "sha256": "990535defffbc7216c830c53e4d1d8a3eaed4573b2e34998ee1a80e5306c3601",
+      "portable": "patches-portable/13-hotfix-0124.patch"
+    },
+    {
+      "name": "prepare_data.patch",
+      "sha256": "33868b4036a7c2a935924652c795c3ad1e83abd88909e1beca27e074086924fc",
+      "portable": "prepare_data.patch",
+      "target": "generator/prepare_data.py"
     }
   ],
-  "sanitized": 62,
   "files": [
     {
       "path": "a1_sheet.py",
@@ -174,7 +184,7 @@
     },
     {
       "path": "Generator GUI/generator_gui.py",
-      "sha256": "6ab04048859cf2789776c39497f68963d551126336b837a40deb4804471ce940"
+      "sha256": "7b99ff0199e4e1217bf1650370887cbdb9fa25ebbd6161e31eb60b10f78f7659"
     },
     {
       "path": "Generator GUI/gui_advanced.py",
@@ -242,11 +252,11 @@
     },
     {
       "path": "generator_v3.py",
-      "sha256": "e080b23fa001ca73d02bbf873d123674540f4db670fd1ad41c577502417459f2"
+      "sha256": "942b0b65febfb3fd805a56131db2fdb3d16e126642e1ac642186dc2762a8b97e"
     },
     {
       "path": "groessen_r3.py",
-      "sha256": "1d2a5b26efe95ccd7c1533cb28d34c25e5074e4bf66bc32fa73adcf13028b962"
+      "sha256": "df062ee7738f98d189ef4fbdb4bed18810e1e56096ece8dde694c12fb8412caa"
     },
     {
       "path": "ground_v19.py",
@@ -258,7 +268,7 @@
     },
     {
       "path": "island_terrain.py",
-      "sha256": "a68f82ac14810084c647160b8472ea4ab7ef40d9f534cd6996972918f2b7f058"
+      "sha256": "bb56cec3f91a4614895720c51c4426895de47b5cac335f276c967a3e04635bbe"
     },
     {
       "path": "island_v16.py",
@@ -266,11 +276,11 @@
     },
     {
       "path": "karte_r5.py",
-      "sha256": "e6f4c7980c18b0533f371bda8638f65e80642821565bd32df75169523b0fb115"
+      "sha256": "64bb5b6e05af385539ade3fd58542daa02c1b876267e32063b85a2f03a6af32e"
     },
     {
       "path": "konstrukt_a1.py",
-      "sha256": "efe9be8dcab2f3d6209540778d41a582e866b17a101638ff7084b60f91b26cc9"
+      "sha256": "b4694fcd1e051b3dad4676577405942c4e563582a4f16e5cf521e7810447fa9e"
     },
     {
       "path": "kontinent_r4.py",
@@ -314,7 +324,7 @@
     },
     {
       "path": "module_m1.py",
-      "sha256": "e30b745b63268372846fafa5c56141376c4f9dccb7101d6aac42f935983b34ef"
+      "sha256": "2bce9a62062cb3e0b3e8cad2a8b2a2cbd4d1fe536268a86e0a59fce679b80340"
     },
     {
       "path": "muendung_g2.py",
@@ -338,7 +348,7 @@
     },
     {
       "path": "ogdata.py",
-      "sha256": "e7a04001be1ae39ae94e510b5bbc4565a13d7f3379483fc2d4ee730f8e04b37a"
+      "sha256": "82b2829a3090c776a6f0b50a8736f774ef374dfb2d1684c54a4f61f5ce9d6bde"
     },
     {
       "path": "optik_r1.py",
@@ -362,7 +372,7 @@
     },
     {
       "path": "p6_fast.py",
-      "sha256": "bfaf452ab5718a99c9cb44df4a40ac210d1cc7af7e818de926f721c0909a1a57"
+      "sha256": "b495b203780eff2c6b8933b24c89bb2d6fc14f0629f809a0e70353f910e6ac08"
     },
     {
       "path": "p7_fast.py",
@@ -378,7 +388,7 @@
     },
     {
       "path": "prepare_data.py",
-      "sha256": "0792402fc60aaf0c07d993d806e95680709d4e708f5caebf7ddb1ed8c7e676c9"
+      "sha256": "3369f8d35de99864072964379648f84204c36fd3ec88e47af87f6fd3ba578a44"
     },
     {
       "path": "quelle_f1.py",
@@ -502,7 +512,7 @@
     },
     {
       "path": "spring_s2.py",
-      "sha256": "64d172809743a896e57a755be0a635fb6dc0b66a195075b9e45ec413b0709d65"
+      "sha256": "66ede8d34648386d7f6fec163181430605388a853eb1b320453f79660d255efd"
     },
     {
       "path": "stadtkern_r3b.py",
@@ -535,6 +545,10 @@
     {
       "path": "terrassen_a2.py",
       "sha256": "452f7b5595f8c81ce908f69fb75459907f78178667bf41cc6bad647032af8fd7"
+    },
+    {
+      "path": "test_hotfix_0124.py",
+      "sha256": "650ba3af1326f348a7202db664f78935ebea54404c5a68f7962b56a8fd29b7f0"
     },
     {
       "path": "test_v24.py",
@@ -654,7 +668,7 @@
     },
     {
       "path": "vulkan_r4.py",
-      "sha256": "033d30bcd57bbc41f8576da6c64024755366fcd90547c95505f12fd8d41bf4b3"
+      "sha256": "0f891aaade78630479f28765ecf6f9948cc0213a5dcf22fedf810df83a19d0c1"
     },
     {
       "path": "waende_f1.py",
@@ -670,7 +684,7 @@
     },
     {
       "path": "zusatzinsel.py",
-      "sha256": "e8f2c5911100ca4a9f86f0f65dbd212534b5ca06835f4d009b37040e039da252"
+      "sha256": "2e9eef2633dddca085a73fba61972e93773303d98d36da34e91fc0d8bdc75abc"
     }
   ]
 }

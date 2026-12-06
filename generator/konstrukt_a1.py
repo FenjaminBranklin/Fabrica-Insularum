@@ -1696,8 +1696,9 @@ def generate(size, seed):
                else r3.generate(size, seed, variants=variants, ranks=ranks))
         import p6_fast as P6
         if P6.capped(res):                       # P6: map attempt budget used up - no gate.json (like a P5B reject)
-            rej = dict(reason=res['failed'][0], cap=res['p6_cap'], cls=cls, seed=seed, plan_s=pre['plan_s'],
-                       attempts=res.get('attempts'), times=res.get('times'), a1_seconds=round(time.time()-t0, 1))
+            rej = dict(reason=res['failed'][0], cap=res.get('p6_cap'), cls=cls, seed=seed, plan_s=pre['plan_s'],
+                       attempts=res.get('attempts'), times=res.get('times'), a1_seconds=round(time.time()-t0, 1),
+                       **P6.error_fields(res))           # hotfix 0.12.4 (#1): a crash error, not a budget drop
             if str(rej['reason']).startswith('p7:'):     # P7 early drop (first terrain failed the slot pre-gate)
                 rej['p7'] = __import__('p7_fast').PRED_VERSION
             P6.write_marker(sd, rej)

@@ -14,7 +14,24 @@ from scipy.ndimage import (distance_transform_edt as edt, gaussian_filter as gf,
 DECODED = BASE / 'work/og-decoded'
 RAW = BASE / 'work/og-islands'
 CACHE = BASE / 'work/og-cache'
-NAMES = sorted(p.name for p in DECODED.iterdir())
+
+
+def island_names(root=None):
+    """Hotfix 0.12.4 (GitHub #2): the OG island folders under work/og-decoded - only directories holding a
+    gamedata.data.  Anything else (.DS_Store, desktop.ini, Thumbs.db, stray files or folders) is skipped with
+    one warning on stderr instead of being loaded as an island (NotADirectoryError in every terrain attempt)."""
+    root = Path(DECODED if root is None else root)
+    names, stray = [], []
+    for p in sorted(root.iterdir(), key=lambda q: q.name):
+        (names if p.is_dir() and (p/'gamedata.data').is_file() else stray).append(p.name)
+    if stray:
+        print('WARNING ogdata: ignoring %d entr%s in %s that %s no OG island folder: %s' % (
+            len(stray), 'y' if len(stray) == 1 else 'ies', root, 'is' if len(stray) == 1 else 'are',
+            ', '.join(stray[:8]) + (' ...' if len(stray) > 8 else '')), file=sys.stderr, flush=True)
+    return names
+
+
+NAMES = island_names()
 ROCK = (2, 14, 15, 17, 9)
 SAND = (7, 11, 6, 3, 19)
 COARSE_SIGMA = 10          # tiles

@@ -118,9 +118,22 @@ def check(m=None, deep=False):
     # R2b: the measured L/M/S tables belong to 'ready' (0.12.0 called a first start with a failed derivation ready;
     # such installations re-run the quick missing steps once)
     derived = [r for r in DERIVED if not (appenv.WORK / r).exists()]
+    stray = stray_decoded()
     return dict(missing_game_files=len(bad), missing_decoded=dec, missing_refdata=[str(p) for p in ref],
-                pool_islands=pool, r2=r2, missing_derived=derived,
+                pool_islands=pool, r2=r2, missing_derived=derived, stray_decoded=stray,
+                warnings=['work/og-decoded: %d entr%s that %s no island folder (ignored by the generator): %s'
+                          % (len(stray), 'y' if len(stray) == 1 else 'ies', 'is' if len(stray) == 1 else 'are',
+                             ', '.join(stray[:8]) + (' ...' if len(stray) > 8 else ''))] if stray else [],
                 ready=not bad and not dec and not ref and pool and all(r2.values()) and not derived)
+
+
+def stray_decoded():
+    """Hotfix 0.12.4 (GitHub #2): entries of work/og-decoded that are no OG island folder (no gamedata.data), e.g.
+    .DS_Store, desktop.ini, Thumbs.db.  ogdata.py ignores them; --check lists them as a warning, 'ready' unchanged."""
+    root = appenv.WORK / 'og-decoded'
+    if not root.is_dir():
+        return []
+    return sorted(p.name for p in root.iterdir() if not (p.is_dir() and (p / 'gamedata.data').is_file()))
 
 
 def extract(m, game_dir):
@@ -665,6 +678,8 @@ def main(argv=None):
     if a.check:
         r = check(deep=a.deep)
         print(json.dumps(r, indent=1, ensure_ascii=False))
+        for w in r.get('warnings') or []:
+            print('WARNUNG / WARNING:', w, file=sys.stderr)
         return 0 if r['ready'] else 1
     try:
         r = prepare(a.game_dir, a.warm)

@@ -4,7 +4,7 @@
 
 Generate new islands and complete Latium maps from a seed, then play them as mods in **Anno 117: Pax Romana**.
 
-[![Version 0.12.3](https://img.shields.io/badge/version-0.12.3-2b6574)](CHANGELOG.md#0123)
+[![Version 0.12.4](https://img.shields.io/badge/version-0.12.4-2b6574)](CHANGELOG.md#0124)
 [![MIT License](https://img.shields.io/badge/license-MIT-6c7136)](LICENSE)
 [![GitHub release downloads](https://img.shields.io/github/downloads/FenjaminBranklin/Fabrica-Insularum/total?label=downloads)](https://github.com/FenjaminBranklin/Fabrica-Insularum/releases)
 
@@ -35,7 +35,7 @@ These are generator renders. Select an image for a larger view, or open the [gal
 
 ## Install and play
 
-1. Download `Fabrica-Insularum-0.12.3.zip` from [GitHub Releases](https://github.com/FenjaminBranklin/Fabrica-Insularum/releases).
+1. Download `Fabrica-Insularum-0.12.4.zip` from [GitHub Releases](https://github.com/FenjaminBranklin/Fabrica-Insularum/releases).
 2. Extract the whole ZIP to a writable folder with a short path, then run `Fabrica-Insularum.exe`.
 3. On first start, let the wizard detect Anno 117. If prompted, select the game folder containing `maindata/config.rda`. The app reads the installation and prepares its local working data under `generator/work/`.
 4. Close Anno 117 and generate an island or a map. When exporting, select the install and enable option. The app can activate its dedicated `inselgenerator` mod profile or enable the export in your existing active profile. It backs up the profile before editing it.
@@ -53,7 +53,7 @@ The app checks GitHub once a day for release notices. You can turn the check off
 
 **Why can't I place a Kontor (Trading Post)?**
 
-Regenerate and reinstall the island or map using 0.12.3, then start a fresh test game. Check that the generated mod is enabled and try the intended harbor coast. If the placement still fails, report the island class and seed, map type, game version, and a screenshot of the coast.
+Regenerate and reinstall the island or map using 0.12.4, then start a fresh test game. Check that the generated mod is enabled and try the intended harbor coast. If the placement still fails, report the island class and seed, map type, game version, and a screenshot of the coast.
 
 **Why was my seed rejected?**
 

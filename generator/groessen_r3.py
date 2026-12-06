@@ -983,6 +983,7 @@ def generate(size, seed, do_export=False, variants=VARIANTS, ranks=PLAN_RANKS, v
     res = None
     p6r, p6b, p6_stop = P6.Ranks(), P6.Budget(size), False
     import p8_fast as P8
+    p6c = P6.Crashes()                                       # hotfix 0.12.4 (#1): a crash is an error, not a reject
     for rank in range(ranks):
         if P8.stop_before_plan(p6b, rank):                   # P8: budget used up - no search for a plan rank
             p6_stop = True                                   # that no terrain attempt is left for
@@ -1003,6 +1004,8 @@ def generate(size, seed, do_export=False, variants=VARIANTS, ranks=PLAN_RANKS, v
         fails = {}
         built = False
         for v in variants:
+            if P6.check_last(p6c, attempts, sd, p6b):        # #1: same terrain error twice in a row - stop
+                break
             if not p6b.take(attempts):                       # P6: map candidate out of terrain attempts
                 p6_stop = True
                 break
@@ -1068,11 +1071,15 @@ def generate(size, seed, do_export=False, variants=VARIANTS, ranks=PLAN_RANKS, v
             if max(list(fails.values())+[0]) >= 2:
                 break
         p6r.done(rank, res, built)
-        if p6_stop or (res is not None and res.get('passed')):
+        if p6_stop or P6.check_last(p6c, attempts, sd, p6b) or (res is not None and res.get('passed')):
             break
     S1.end()                                                 # S1: unused prefetched variants killed + removed
     if p6_stop:
         res = dict(size=size, seed=seed, passed=False, failed=[p6b.reason()], p6_cap=p6b.cap)
+    P6.check_last(p6c, attempts, sd)
+    err = p6c.result(dict(size=size, seed=seed), attempts, p6b.cap)   # #1: repeated crash / every attempt crashed
+    if err is not None and not (res is not None and res.get('passed')):
+        res = err
     if res is None:
         res = dict(size=size, seed=seed, passed=False, failed=['no variant reached the gate'])
     res['attempts'] = attempts

@@ -110,12 +110,16 @@ def check_island(source_dir, source_stem, mod_root, island, fit_surface=False):
     """Compare against the source build, including the deterministic river fit when used."""
     source_dir, dest, stem = Path(source_dir), Path(mod_root) / island['dir'], island['stem']
     res = {}
+    s2_assets = {}
     a, b = (rda_writer.read_rda(p.read_bytes()) for p in (source_dir / (source_stem + '.a7m'), dest / (stem + '.a7m')))
     if fit_surface:
         from island_terrain import patch_island
-        fitted, _ = patch_island(source_dir / (source_stem + '.a7m'))
+        fitted, changed = patch_island(source_dir / (source_stem + '.a7m'), write_assets=False)   # 0.12.4: build untouched
         if fitted is not None:
             a = rda_writer.read_rda(fitted)
+        for r in changed or []:                     # 0.12.4: the S2 mesh / page files the export wrote (in memory)
+            if isinstance(r, dict) and r.get('s2_assets'):
+                s2_assets.update(r['s2_assets'])
     res['a7m_payloads_identical'] = a == b and sorted(a) == ['gamedata.data', 'rd3d.data']
     res['a7m_payloads_contain_no_stem'] = not any(re.search(rb'extralarge|e\x00x\x00t\x00r\x00a\x00l', v) for v in b.values())
     res['a7me_identical'] = _sha(source_dir / (source_stem + '.a7me')) == _sha(dest / (stem + '.a7me'))
@@ -128,6 +132,9 @@ def check_island(source_dir, source_stem, mod_root, island, fit_surface=False):
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(16) as ex:
         hs = list(ex.map(_sha, [src_gd / f for f in sf]+[dst_gd / f for f in sf])) if sf == df else []
+    for k, f in enumerate(sf if hs else []):
+        if f in s2_assets:
+            hs[k] = hashlib.sha256(s2_assets[f]).hexdigest()
     res['gamedata_identical'] = sf == df and hs[:len(sf)] == hs[len(sf):]
     ma = list(attributes(db.parse((source_dir / (source_stem + '.a7minfo')).read_bytes())))
     mb = list(attributes(db.parse((dest / (stem + '.a7minfo')).read_bytes())))

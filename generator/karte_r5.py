@@ -509,6 +509,14 @@ def makro_workers_for(jobs):
     return P5D.workers_for(jobs)
 
 
+def _child_error(log, code):
+    """Hotfix 0.12.4 (GitHub #1): error fields (text + traceback tail) of an island process that ended with exit code
+    != 0 and no gate result - the worker reports an error, not a rejected seed."""
+    import p6_fast
+    c = p6_fast.crash_of(log, code) or dict(error='exit code %s' % code, tail='')
+    return dict(error=c['error'].replace('terrain process', 'island process'), error_tail=c['tail'])
+
+
 def build_island(cls, seed, makro_workers=None):
     """Reuse or build one island in a child process; returns the ledger row (passed, fit, seconds, reused)."""
     t0 = time.time()
@@ -546,10 +554,14 @@ def build_island(cls, seed, makro_workers=None):
                             seconds=round(time.time()-t0, 1), version=VERSION,
                             p6=dict(cap=pre.get('cap'), attempts=len(pre.get('attempts') or []), version=pre.get('version'),
                                     **dict({'p7': pre['p7']} if pre.get('p7') else {},
-                                           **({'p8': pre['p8']} if pre.get('p8') else {}))))
+                                           **({'p8': pre['p8']} if pre.get('p8') else {}))),
+                            **p6_fast.error_fields(pre))     # hotfix 0.12.4 (#1): a crash is an error, not a reject
         if g is None:
             err = f'exit {code}, no gate result (log {log.relative_to(BASE)})'
             g = dict(passed=False, failed=[err])
+            if code != 0:                            # hotfix 0.12.4 (#1, #3): the island process itself crashed
+                return dict(cls=cls, seed=seed, passed=False, fits=False, failed=[err], reused=False,
+                            seconds=round(time.time()-t0, 1), version=VERSION, **_child_error(log, code))
     row = dict(cls=cls, seed=seed, passed=bool(g.get('passed')), failed=g.get('failed'), reused=reused,
                seconds=round(time.time()-t0, 1), version=VERSION)
     if row['passed']:

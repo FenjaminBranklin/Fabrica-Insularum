@@ -1773,6 +1773,11 @@ class App(gui_tabs.TabsMixin, gui_p5e_tk.P5EMixin):
         self.busy(False)
         err = getattr(job, 'error', None)
         res = getattr(job, 'result', None)
+        if not err and kind in ('generate', 'island') and isinstance(res, dict) and res.get('error'):
+            # hotfix 0.12.4 (GitHub #1): the island run ended with a crash - an error, not a rejected seed
+            err = res['error']
+            if res.get('error_tail') and not getattr(job, 'trace', ''):
+                job.trace = res['error_tail']
         ok = not job.cancelled and code == 0 and not err
         el = time.time()-self.progress['start']
         self.prog_time.set(T(f'Dauer {gui_tabs.fmt_min(el)}', f'took {gui_tabs.fmt_min(el)}'))

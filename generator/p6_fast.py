@@ -23,6 +23,7 @@ import json
 import os
 import pickle
 import time
+from pathlib import Path
 
 VERSION = 'p6.1'
 MARKER = 'p6.json'
@@ -152,9 +153,90 @@ class Budget:
             return self.p7
         return f'p6: no pass in {self.cap} terrain attempts (map attempt budget, candidate dropped)'
 
+    def refund(self):
+        """Hotfix 0.12.4 (#1): a crashed terrain child is not a terrain attempt - its budget slot comes back."""
+        if self.cap is not None and self.used > 0:
+            self.used -= 1
+
 
 def capped(res):
-    return bool(res and res.get('p6_cap'))
+    """No gate.json for this result: P6 budget drop or (hotfix 0.12.4, #1) a crash error."""
+    return bool(res and (res.get('p6_cap') or res.get('error')))
+
+
+# ------------------------------------------------------------------ 3. hotfix 0.12.4 (GitHub #1): crash != rejection
+# A terrain child that ends with an exception / exit code != 0 is an ERROR (broken installation, corrupt work
+# folder, a bug), not a seed that failed the quality checks: it does not use up the attempt budget, the result
+# carries 'error' (text + traceback tail) and no gate.json is written (the cache never remembers a crash as a
+# rejection).  The same error in two attempts in a row stops the seed at once.  Deliberate terrain rejections that
+# leave the child with an exception stay rejections: REJECT_PREFIXES (run_v16 G2, used by seed_s2).
+REJECT_PREFIXES = ('G2:',)
+
+
+def _log_lines(log, n=60):
+    try:
+        with open(log, encoding='utf-8', errors='replace') as fh:
+            return [ln.rstrip() for ln in fh.read().strip().splitlines()[-n:]]
+    except OSError:
+        return []
+
+
+def crash_of(log, code):
+    """dict(error, tail, sig) for a child that ended with exit `code` != 0, None for a deliberate rejection."""
+    lines = [ln for ln in _log_lines(log) if ln.strip()]
+    start = max([i for i, ln in enumerate(lines) if ln.startswith('Traceback')] or [max(len(lines)-6, 0)])
+    tail = lines[start:][-12:]
+    exc = lines[-1].strip() if lines else 'exit code %s' % code
+    msg = exc.split(':', 1)[1].strip() if ':' in exc else ''
+    if any(msg.startswith(p) or exc.startswith(p) for p in REJECT_PREFIXES):
+        return None
+    return dict(error='terrain process failed (exit code %s): %s' % (code, exc), tail='\n'.join(tail), sig=exc)
+
+
+class Crashes:
+    """Per seed: record crashed terrain attempts; result() -> the error result (repeat or every attempt crashed)."""
+    def __init__(self):
+        self.rows = []
+        self.repeat = None
+
+    def add(self, at, crash, attempts, budget=None):
+        """`at` is already the last row of `attempts`.  True: the attempt before crashed the same way - stop."""
+        at['crash'] = crash['error']
+        at['crash_tail'] = crash['tail']
+        self.rows.append(crash)
+        if budget is not None:
+            budget.refund()
+        prev = attempts[-2] if len(attempts) >= 2 and attempts[-1] is at else None
+        if prev is not None and prev.get('crash') == crash['error']:
+            self.repeat = crash
+        return self.repeat is not None
+
+    def result(self, base, attempts, cap=None):
+        """The error result: the repeated crash, else (every attempt crashed) the last one, else None."""
+        c = self.repeat
+        if c is None and self.rows and attempts and all(a.get('crash') or a.get('p6_skip') for a in attempts):
+            c = self.rows[-1]
+        if c is None:
+            return None
+        return dict(base, passed=False, failed=['error: '+c['sig']], error=c['error'], error_tail=c['tail'],
+                    error_repeated=self.repeat is not None, crashed_attempts=len(self.rows), p6_cap=cap)
+
+
+def check_last(crashes, attempts, sd, budget=None):
+    """groessen_r3 (L / M / S / VS / VM): classify the terrain failure of the previous attempt (its loop body stays
+    as in 0.12.3 / seed_s2).  True: the same error twice in a row - stop the seed."""
+    last = attempts[-1] if attempts else None
+    if not last or last.get('crash_checked') or not str(last.get('error') or '').startswith('terrain: '):
+        return crashes.repeat is not None
+    last['crash_checked'] = True
+    tag = f"p{last['plan']}v{last['variant']}" if last.get('plan') else f"v{last.get('variant')}"
+    crash = crash_of(Path(sd)/f'run-{tag}.log', '!= 0')
+    return crash is not None and crashes.add(last, crash, attempts, budget)
+
+
+def error_fields(res):
+    """The error keys of a generate() result for the P6 marker (empty dict without an error)."""
+    return {k: res[k] for k in ('error', 'error_tail', 'error_repeated', 'crashed_attempts') if res and k in res}
 
 
 def write_marker(sd, res):

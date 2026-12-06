@@ -997,6 +997,7 @@ def generate(seed, do_export=False, variants=VARIANTS, verbose=True, ranks=PLAN_
     res = None
     plan = None
     p6r, p6b, p6_stop = P6.Ranks(), P6.Budget(os.environ.get('A1_SIZE', 'XL')), False
+    p6c = P6.Crashes()                                       # hotfix 0.12.4 (#1): a crash is an error, not a reject
     import s1_fast as S1                                     # S1: next terrain variants start ahead (S1_OFF=1: off)
     S1.begin(variants)
     for rank in range(ranks):
@@ -1033,6 +1034,9 @@ def generate(seed, do_export=False, variants=VARIANTS, verbose=True, ranks=PLAN_
             if code != 0:
                 at['error'] = 'terrain: '+' | '.join(_tail(sd/f'run-{tag}.log', 3))
                 attempts.append(at)
+                crash = P6.crash_of(sd/f'run-{tag}.log', code)
+                if crash is not None and p6c.add(at, crash, attempts, p6b):
+                    break                                    # #1: same error twice in a row - stop the seed
                 continue
             d = pickle.loads((sd/'terrain.pkl').read_bytes())
             sites = d.get('og_slot_sites', [])
@@ -1083,11 +1087,16 @@ def generate(seed, do_export=False, variants=VARIANTS, verbose=True, ranks=PLAN_
                 # random detail streams -> the next plan is the cheaper repair
                 break
         p6r.done(rank, res, built)
-        if p6_stop or (res is not None and res.get('passed')):
+        if p6_stop or p6c.repeat or (res is not None and res.get('passed')):
             break
     S1.end()                                                 # S1: unused prefetched variants killed + removed
     if p6_stop:
         res = dict(seed=seed, passed=False, failed=[p6b.reason()], p6_cap=p6b.cap)
+    err = p6c.result(dict(seed=seed), attempts, p6b.cap)     # #1: repeated crash / every attempt crashed
+    if err is not None and not (res is not None and res.get('passed')):
+        res = err
+        if verbose:
+            print(f'seed {seed}: ERROR {err["error"]} | ' + err['error_tail'].replace(chr(10), ' | '), flush=True)
     if res is None:
         res = dict(seed=seed, passed=False, failed=['no variant reached the gate'])
     if plan is not None and plan.get('r2_plain') is not None:

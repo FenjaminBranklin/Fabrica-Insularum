@@ -205,7 +205,27 @@ def check(path, exhaustive=False, kontor_gate=True):
     return result, parts, game, height/256.
 
 
-def patch_island(path, verify_terrain=False):
+def springs(path, write=True):
+    """Spring S1 + S2 on one island archive -> (bytes or None, reports).  Hotfix 0.12.4 (GitHub #3): an exception in
+    spring_s1 / spring_s2 never aborts the export any more - the island keeps no spring basins (the unpatched
+    archive, the S2 mesh / page writes rolled back by after_s1), a warning is logged and the export continues."""
+    import os
+    import spring_s1
+    import spring_s2
+    try:
+        binary, reports = spring_s1.patch_bytes(open(path, 'rb').read())
+        # Spring S2 (tester 05.12.): close ONLY the rim breach of the craters S1 could not fill, then the S1 lake;
+        # writes the changed mesh tiles / height pages in _gamedata.  SPRING_S2_OFF=1 = the S1 result.
+        return spring_s2.after_s1(path, binary, reports, write)
+    except Exception as e:
+        import traceback
+        tail = traceback.format_exc().strip().splitlines()[-4:]
+        print('WARNING spring S1/S2 failed on %s, spring basins left out for this island: %s: %s | %s' % (
+            os.path.basename(str(path)), type(e).__name__, e, ' | '.join(tail)), flush=True)
+        return None, [dict(spring_error='%s: %s' % (type(e).__name__, e))]
+
+
+def patch_island(path, verify_terrain=False, write_assets=True):
     """Return a verified replacement archive for the affected river splines.
 
     While RIVER_FIT is off (R1) the river splines stay unchanged; verify_terrain still runs the stored-terrain check.
@@ -218,12 +238,7 @@ def patch_island(path, verify_terrain=False):
             report = check(path, kontor_gate=not kontor_v29.ON)[0]
             if report['errors']:
                 raise ValueError(f'{path}: ' + '; '.join(report['errors']))
-        import spring_s1
-        import spring_s2
-        binary, reports = spring_s1.patch_bytes(path.read_bytes())
-        # Spring S2 (tester 05.12.): close ONLY the rim breach of the craters S1 could not fill, then the S1 lake;
-        # writes the changed mesh tiles / height pages in _gamedata.  SPRING_S2_OFF=1 = the S1 result.
-        binary, changed = spring_s2.after_s1(path, binary, reports)
+        binary, changed = springs(path, write_assets)
         if kontor_v29.ON:
             # V29 (tester 05.12. 18:54): AreaIDs 1 -> 8193 under pivot + track of every harbour curve, then the gate
             stamped, rep = kontor_v29.stamp_bytes(binary if binary is not None else path.read_bytes())

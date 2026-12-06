@@ -350,6 +350,21 @@ def patch_assets(gamedata_dir, h_old_i16, h_new_i16):
 
 # ---- island ----------------------------------------------------------------------------------------------------
 
+def lake_covered(game):
+    """River numbers (apply_game order) whose head already lies in a lake object - the same test as
+    spring_s1.apply_game, which skips such craters."""
+    from river_surface import _read_inner, _curve_records
+    out, number = set(), 0
+    for _index, doc in _read_inner(game):
+        present = L.existing_lakes(doc)
+        for _start, _end, curve in _curve_records(doc):
+            head = curve.p[0, [0, 2]] - 2.*L.RS_unit(curve)
+            if any(L.inside(poly, head[None])[0] for poly in present):
+                out.add(number)
+            number += 1
+    return out
+
+
 def patch_island(a7m_path, data=None):
     """(new .a7m bytes or None, {asset rel path: bytes}, reports) for one island .a7m (read-only).  data = archive
     bytes to patch (default: the file); the mesh tiles / height pages are read from <a7m dir>/_gamedata/<stem>."""
@@ -369,9 +384,16 @@ def patch_island(a7m_path, data=None):
     curves = RS.read_rivers(game)
     plans = []
     h_work = h.copy()
+    covered = lake_covered(game)
     for k, curve in enumerate(curves):
-        with outline_cells():
-            pl = plan(h_work, curve, curves)
+        if k in covered:
+            # hotfix 0.12.4 (GitHub #3, XL-0007 river 1): S1 already put a lake into this crater.  The outline raster
+            # sees a few more rim cells than S1 and could call it a breach; apply_game would then skip the crater
+            # ('a lake object already covers the crater') and the closed plan would have no lake -> ValueError.
+            pl = dict(status='no-breach', reason='S1 lake already covers the crater', h2=None, crater=None)
+        else:
+            with outline_cells():
+                pl = plan(h_work, curve, curves)
         pl['river'] = k
         pl['head_xyz'] = [round(float(v), 3) for v in curve.p[0]]
         plans.append(pl)
@@ -404,7 +426,7 @@ def patch_island(a7m_path, data=None):
     return binary, assets, plans
 
 
-def after_s1(path, binary, reports):
+def after_s1(path, binary, reports, write=True):
     """Generator hook (island_terrain.patch_island, after spring_s1.patch_bytes): close the rim breaches of the
     spring craters S1 could not fill, write the changed mesh tiles / height pages next to the island and return
     (archive bytes or None, reports) like spring_s1.  SPRING_S2_OFF=1 returns the S1 result unchanged."""
@@ -414,8 +436,29 @@ def after_s1(path, binary, reports):
     if new is None:
         return binary, reports
     gd = Path(path).parent/'_gamedata'/Path(path).stem
-    for rel, b in assets.items():
-        (gd/rel).write_bytes(b)
+    keep = None
+    if not write:
+        # hotfix 0.12.4: a read-only caller (zusatzinsel.check_island patches the SOURCE build to compare) must not
+        # change the build's mesh tiles / height pages - a later export of that build failed the terrain check.
+        # The caller gets the new files as {'s2_assets': {rel: bytes}} in the reports instead.
+        keep, assets = assets, {}
+    old = {rel: (gd/rel).read_bytes() for rel in assets if (gd/rel).is_file()}
+    try:
+        for rel, b in assets.items():
+            (gd/rel).write_bytes(b)
+    except Exception:
+        # hotfix 0.12.4 (#3): the caller drops the basins and keeps the unpatched archive - mesh / pages back too
+        for rel in assets:
+            try:
+                if rel in old:
+                    (gd/rel).write_bytes(old[rel])
+                else:
+                    (gd/rel).unlink()
+            except OSError:
+                pass
+        raise
+    if keep:
+        reports = list(reports) + [dict(s2_assets=keep)]
     return new, list(reports) + [{k: v for k, v in p.items() if k in (
         'river', 'status', 'reason', 'gaps', 'ring', 'strip_vertices', 'strip_max_raise', 'lake_added', 'lake_id')}
         for p in plans]
