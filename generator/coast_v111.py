@@ -125,6 +125,10 @@ G3_BAY_ON = __import__('os').environ.get('G3_BAY_OFF', '') != '1'
 G3_BAY_G = .12
 G3_BAY_R = 30.              # tiles: reach of the cone (beyond it the copy is free, as before)
 G3_BAY_GA = .2              # lift limit next to the kept waterline (dune gate: sand slopes .25-1.2 count)
+# perf task 3f: `locate()` was also rewritten to walk its S x S query grid in row blocks. It was proved 797/797
+# identical and then reverted: measured transplant 14.88 s in blocks against 14.17 s single-shot on S:196,
+# because every block pays the kd-tree thread-pool ramp-up again and the final concatenate copies all the
+# output arrays. See docs/perf-baseline.md, "Rejected on measurement - blocked locate()".
 
 
 def _g3_join(h, cells, dev, ds, g=G3_BAY_G):
