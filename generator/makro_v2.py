@@ -36,6 +36,11 @@ BASE = Path(__file__).resolve().parent
 OUT = BASE/'work/gen2'
 N = 512
 SEA = -6.0
+# perf task note: plan.md 4a/4b ("flow" / "priority_fill" as pure-CPU wins) are NOT wins, measured.  On a
+# realistic 512^2 surface (55 % land): priority_fill 0.255 s, flow 0.056 s.  Rewriting the acc[r] += acc[i]
+# loop with Python lists and the dn[zz][xx] lookups with flat zz*N+xx lists is byte-identical but 1.05x and
+# 0.98x - the flat index costs a multiply that cancels the saved list subscript.  Both reverted; the plan
+# search's cost is NOT in these two loops, it is in the numpy geometry of makro_v2.generate's attempts.
 
 
 def smooth(t):
@@ -115,6 +120,10 @@ class _OgdataView:
 _OGDATA = ogdata
 ogdata = _OgdataView(_OGDATA)
 _SD = {}
+# perf task note: the 12-entry cap above is NOT the limit, measured.  generate(4242) makes 465 sd() calls with
+# 277 misses (6.3 s inside them), so widening the memo to 64 entries looked worthwhile - but the same seed then
+# took 48.12 s against 48.02 s with the cap.  The misses are distinct masks per attempt, not evictions.
+# SD_MEMO_MAX was reverted; do not retry it without a hit-rate measurement first.
 
 
 def _sd_memo(mask):

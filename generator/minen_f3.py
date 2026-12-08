@@ -81,12 +81,20 @@ def MergeTree(hc):
     _areas memo of the same map, so a shared object answers exactly as a fresh one)."""
     import hashlib
     a = np.ascontiguousarray(hc)
+    # MT (perf task, plan.md 3d-i): the memo hashed the whole map (sha1 over ~1 MB) on *every* call, including
+    # asking for the very same array object again a moment later.  Object identity is checked first now and the
+    # content hash is only computed on a miss; it still keys the entry, so a different array with equal content
+    # hits exactly as before.  The entry holds the array itself, so its id cannot be recycled while it lives.
+    # No switch: this can only change *which* identical read-only tree object comes back, never its contents.
+    for src, k, t in _TREES:
+        if src is a:
+            return t
     key = (a.shape, a.dtype.str, hashlib.sha1(a.tobytes()).hexdigest())
-    for k, t in _TREES:
+    for src, k, t in _TREES:
         if k == key:
             return t
     t = _MergeTree(a)
-    _TREES.insert(0, (key, t))
+    _TREES.insert(0, (a, key, t))
     del _TREES[4:]
     return t
 

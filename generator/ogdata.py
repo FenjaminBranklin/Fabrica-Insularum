@@ -50,6 +50,35 @@ def sd(mask):
     return edt(mask) - edt(~mask)
 
 
+# DC (perf task, plan.md 3c): `coast = clip(sd(th > 0), -40, 60)` is a signed-distance transform over 1025^2
+# tiles and measured **85.8 ms of the 140 ms** an Island() costs; a build child constructs 14 islands, so it was
+# ~1.2 s of every build.  The value is a pure function of the island's npz, so it is persisted next to that npz
+# and keyed on (size, mtime_ns) plus the numpy version - a regenerated npz or a numpy upgrade recomputes it.
+# An npz round-trip of float64 is exact, so the cached array IS the array sd() would have produced.
+# OG_DERIVED_CACHE_OFF=1 recomputes every time.
+def _coast_cached(name, th):
+    if os.environ.get('OG_DERIVED_CACHE_OFF', '') == '1':
+        return np.clip(sd(th > 0), -40, 60)
+    src, f = CACHE/f'{name}.npz', CACHE/f'{name}-coast.npz'
+    try:
+        st = src.stat()
+        key = (st.st_size, st.st_mtime_ns)
+        if f.is_file():
+            with np.load(f) as z:
+                if tuple(int(v) for v in z['key']) == key and str(z['nv']) == np.__version__:
+                    return z['coast']
+    except (OSError, ValueError, KeyError):
+        pass                      # unreadable cache: the npz is authoritative
+    arr = np.clip(sd(th > 0), -40, 60)
+    try:
+        tmp = f.with_name(f.name + '.%d.tmp.npz' % os.getpid())
+        np.savez(tmp, coast=arr, key=np.array(key, np.int64), nv=np.array(np.__version__))
+        tmp.replace(f)
+    except OSError:
+        pass
+    return arr
+
+
 def mat_paths(name):
     d = next(RAW.rglob(name + '.a7m')).parent / '_gamedata' / name / 'materialmaps' / '0'
     return d / 'matalpha.dds', d / 'matid.dds'
@@ -104,7 +133,7 @@ class Island:
         self.n = self.h.shape[0]//2
         self.th = self.h[:-1:2, :-1:2]
         self.coarse = gf(self.h, 2*COARSE_SIGMA, mode='nearest')
-        self.coast = np.clip(sd(self.th > 0), -40, 60)
+        self.coast = _coast_cached(name, self.th)
         self.zsd = np.clip(sd(self.zone), -40, 40)
         self.rdist = np.minimum(edt(~self.river), 40) if self.river.any() else np.full(self.th.shape, 40.)
         self.alpha_path, self.id_path = mat_paths(name)
