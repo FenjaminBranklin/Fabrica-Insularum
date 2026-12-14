@@ -31,6 +31,10 @@ SOFT_SIGMA = 4.5      # alpha texels (8 per tile): blend width of a softened bor
 SOFT_REACH = 5.       # id cells (4 per tile) around a hard border that join the blend (noisy edge)
 SOFT_NOISE = 1.5      # id cells of noise on the band edge
 STATS = {}
+# TF (perf task, plan.md 1c): soften() blurs every material channel in one 3-D gaussian instead of one
+# 2-D gaussian per present material (up to 32 calls, each two correlate1d passes).  T1_SOFT_FAST_OFF=1
+# restores the per-material loop.  See soft_blur().
+SOFT_FAST_OFF = os.environ.get('T1_SOFT_FAST_OFF', '') == '1'
 
 
 def unpack(a, i):
@@ -241,6 +245,28 @@ def _jumps(alpha, ids, band=256):
     return J
 
 
+def soft_blur(Wt):
+    """Blur every material channel of a weight cube (..., 32) with SOFT_SIGMA, mode 'nearest'.
+
+    TF (perf task, plan.md 1c).  One 3-D gaussian with sigma (SOFT_SIGMA, SOFT_SIGMA, 0) instead of one 2-D
+    gaussian per material that the cube carries (up to 32 calls, each two correlate1d passes over a 96-id-cell
+    window).  Exact, not approximate: scipy drops the axes whose sigma is 0, so the weights, the mode and the
+    boundary handling of axes 0 and 1 are exactly those of the per-channel calls, and the channel axis stays
+    independent because no mass crosses it.  Channels with no material in the window are all zero and a gaussian
+    of zeros is zeros, so the present-material list of the reference loop does not have to be reproduced.
+    Dtype is unchanged (float32 in -> float32 out).  T1_SOFT_FAST_OFF=1 restores the per-material loop.
+
+    Measured (Windows 10, 2026-12-07, S-0196 build child): see STATS / the module docstring.
+    """
+    if SOFT_FAST_OFF:
+        used = np.nonzero(Wt.reshape(-1, 32).max(0) > 0)[0]
+        Wb = np.zeros_like(Wt)
+        for mat in used:
+            Wb[..., mat] = gf(Wt[..., mat], SOFT_SIGMA, mode='nearest')
+        return Wb
+    return gf(Wt, sigma=(SOFT_SIGMA, SOFT_SIGMA, 0), mode='nearest')
+
+
 def soften(d, rank, seed=0, protect=None, tile=96):
     """Blend every hard id-cell border of the final level 0 (d['alpha'], d['ids'] in place).  protect: id cells that
     keep their material (cliff faces: F1 rock walls stay rock).  Returns cells changed."""
@@ -277,10 +303,7 @@ def soften(d, rank, seed=0, protect=None, tile=96):
             R = raw32(a, ic)
             Ssum = R.sum(-1)
             Wt = R/np.maximum(Ssum[..., None], 1e-6)
-            used = np.nonzero(Wt.reshape(-1, 32).max(0) > 0)[0]
-            Wb = np.zeros_like(Wt)
-            for mat in used:
-                Wb[..., mat] = gf(Wt[..., mat], SOFT_SIGMA, mode='nearest')
+            Wb = soft_blur(Wt)
             Sb = gf(Ssum, SOFT_SIGMA, mode='nearest')
             ci, cj = np.nonzero(sel)
             ci, cj = ci+r0, cj+c0

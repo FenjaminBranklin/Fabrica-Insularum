@@ -11,6 +11,7 @@ river and mine slots) are re-derived for the new layout.
 """
 import json
 import math
+import os
 import pickle
 import shutil
 import struct
@@ -64,6 +65,16 @@ GD = DEST/'_gamedata'/STEM
 M1_CONTINENT_WINDOW = False
 CHANNEL = 2.6          # river grid half width (tiles), OG median 1.9 / p90 2.9
 N_RIVER_MAIN, N_RIVER_TRIB, N_MINES = 13, 7, 16
+# IC (perf task): the id -> Instance tables of the 12 OG islands are a pure function of read-only files in
+# work/og-decoded, and every build child used to re-parse all of them (2.71 s of an 18.7 s build, measured
+# on S-0196).  They are cached next to the other OG caches now.  INSTANCES_CACHE_OFF=1 = parse every time.
+INSTANCES_CACHE_OFF = os.environ.get('INSTANCES_CACHE_OFF', '') == '1'
+# plan.md 1a/1b (collapse the repeated archive writes) measured and REJECTED 2026-12-07: the archive is written once
+# at the end of the build and again only by a late ship that actually changes something - coastsplit, V18 and V24
+# each report 0 changes on S-0196 (and on every other seed tried), so the "up to five writes" of the plan never
+# happen.  A build with one ship forced to fire makes exactly two write_rda calls with and without the collapse,
+# identical in every byte, so there is nothing to win.  Only M3's rebuild stays conditional: when its proof fails
+# the archive must keep the pre-M3 payloads, which a deferred single write cannot express without a deep copy.
 
 for module in (bsv, native, b15):
     module.OUT, module.GD, module.DEST = OUT, GD, DEST
@@ -98,8 +109,17 @@ def load():
 
 
 # ------------------------------------------------------------------ materials
-def material_rank():
-    """Typical stacking position of each material in the shipped islands (bottom = small)."""
+# MR (perf task, plan.md 2c): material_rank() is a pure function of work/og-cache/roman_island_extralarge_04.npz,
+# yet every build child rebuilt the whole ogdata.Island for it (npz load, _extra, four 1025^2 filters, mats) -
+# twice per build (export_materials and grund_g1.slope_materials) - to obtain 32 numbers.  Cached beside that npz
+# and keyed on its size and mtime, so a regenerated cache invalidates it by itself.
+# MATERIAL_RANK_CACHE_OFF=1 = recompute every time.
+MATERIAL_RANK_CACHE_OFF = os.environ.get('MATERIAL_RANK_CACHE_OFF', '') == '1'
+RANK_SRC = ogdata.CACHE/'roman_island_extralarge_04.npz'
+RANK_CACHE = ogdata.CACHE/'material-rank.pkl'
+
+
+def _material_rank_compute():
     I = ogdata.Island('roman_island_extralarge_04')
     _, D = I.mats()
     ids = np.asarray(D[::4, ::4])
@@ -108,6 +128,29 @@ def material_rank():
         m = (ids >> (5*k)) & 31
         np.add.at(pos, m.ravel(), k); np.add.at(cnt, m.ravel(), 1)
     return np.where(cnt > 0, pos/np.maximum(cnt, 1), 3)
+
+
+def material_rank():
+    """Typical stacking position of each material in the shipped islands (bottom = small)."""
+    if MATERIAL_RANK_CACHE_OFF:
+        return _material_rank_compute()
+    try:
+        st = RANK_SRC.stat()
+        key = (st.st_size, st.st_mtime_ns)
+        if RANK_CACHE.is_file():
+            k2, v = pickle.loads(RANK_CACHE.read_bytes())
+            if k2 == key:
+                return v
+    except (OSError, EOFError, pickle.UnpicklingError, ValueError):
+        return _material_rank_compute()
+    v = _material_rank_compute()
+    try:
+        tmp = RANK_CACHE.with_name(RANK_CACHE.name + '.%d.tmp' % os.getpid())
+        tmp.write_bytes(pickle.dumps((key, v), protocol=4))
+        tmp.replace(RANK_CACHE)
+    except OSError:
+        pass
+    return v
 
 
 def downsample(alpha, ids, rank, band=128):
@@ -175,7 +218,41 @@ def export_materials(d):
 
 # ------------------------------------------------------------------ props (trees, bushes, boulders)
 def instances_of(name):
-    r = db.parse((ogdata.DECODED/name/'rd3d.data').read_bytes())
+    """(file name, position, rotation, scale bytes, color bytes) of every Instance of an OG island.
+
+    IC (perf task): a pure function of work/og-decoded/<name>/rd3d.data, which is read-only after
+    prepare_data.  Every build child re-parsed all 12 islands (2.71 s of an 18.7 s build on S-0196,
+    cProfile 2026-12-07); the table is now cached in work/og-cache next to the other OG caches and
+    keyed on the source file's size and mtime, so a game update that replaces rd3d.data invalidates
+    it by itself.  The cached value is the same list of the same immutable items (names and floats
+    are copied out of the file, the scale / color entries are bytes), which is why callers cannot
+    tell the difference.  INSTANCES_CACHE_OFF=1 = parse every time.
+    """
+    src = ogdata.DECODED/name/'rd3d.data'
+    if INSTANCES_CACHE_OFF:
+        return _instances_parse(src)
+    try:
+        st = src.stat()
+        key = (name, st.st_size, st.st_mtime_ns)
+        f = ogdata.CACHE/f'{name}-instances.pkl'
+        if f.is_file():
+            with open(f, 'rb') as fh:
+                k2, rec = pickle.load(fh)
+            if k2 == key:
+                return rec
+        rec = _instances_parse(src)
+        ogdata.CACHE.mkdir(parents=True, exist_ok=True)
+        tmp = f.with_name(f.name+'.%d.tmp' % os.getpid())
+        with open(tmp, 'wb') as fh:
+            pickle.dump((key, rec), fh, protocol=4)
+        tmp.replace(f)
+        return rec
+    except (OSError, EOFError, pickle.UnpicklingError, ValueError):
+        return _instances_parse(src)          # unreadable cache: the file is authoritative
+
+
+def _instances_parse(src):
+    r = db.parse(Path(src).read_bytes())
     names = [b.decode('utf-16le') for _, n, b, s in attributes(r) if n == '32768' and s[-1:] == ('FileNames',)]
     rec, cur = [], {}
     lo, hi = element(r, 'Instances')
@@ -480,11 +557,21 @@ def river_sites(path, stations, h, build, dist):
     return result
 
 
+# PV (perf task, plan.md 2b): preview_image() used to write the preview to PNG, open that PNG again and decode it,
+# only to blend the river overlay on top and save the result over the same path.  A PNG round-trip is lossless, so
+# the pixels that came back were exactly the array that went in - blending on that array and saving once produces
+# the same file.  PREVIEW_ROUNDTRIP_OFF=1 restores the write/open path.
+PREVIEW_ROUNDTRIP_OFF = os.environ.get('PREVIEW_ROUNDTRIP_OFF', '') == '1'
+
+
 def preview_image(d, h, trees):
     out = dict(h=h, alpha=d['alpha'], ids=d['ids'], trees=trees)
     tmp = native.WORK/f'v16-{SEED}-final.png' if OUT_DIR is None else OUT/'final-preview.png'
-    iv.preview(out, tmp)
-    img = Image.open(tmp)
+    if PREVIEW_ROUNDTRIP_OFF:
+        iv.preview(out, tmp)
+        img = Image.open(tmp)
+    else:
+        img = Image.fromarray(iv.preview_rgb(out))
     rd = d['river_dist']
     from scipy.ndimage import map_coordinates
     q = np.arange(img.size[0])+.5

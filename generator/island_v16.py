@@ -22,6 +22,10 @@ N = 512
 P, STEP = 40, 30            # patch size / step in tiles (overlap 10)
 OV = P-STEP
 COAST_FLOW = 30          # curvature-flow iterations for the coastline (v1.8)
+# perf task note: quilt()'s `for _ in range(int(near[j])): score += 1.5` is NOT worth changing.  cProfile charges it
+# 4.6 s because it is pure bytecode, but it runs ~200k times in total - some 50 ms.  Measured on S-0196 with the
+# terrain pickle compared array by array: gen3.seconds 17.5 s with `score += 1.5*n` versus 17.3 s with the loop, and
+# every array identical either way.  Do not "optimise" it on the strength of a cProfile number.
 
 
 def smooth(t):
@@ -162,20 +166,58 @@ def target(lay, T):
     return dict(coast=coast, zsd=zsd, coarse=gf(tgt, 1.5), beach=gf(beach, 2), cliff=cliff)
 
 
+# LIP (perf task, plan.md 3e): the chamfer relaxation below allocates a padded copy and ~10 temporaries of the
+# full grid on every one of its 56-93 iterations (measured: 41 ms per iteration at 1025^2, where the arithmetic
+# is ~6 ms - the rest is allocation).  The buffers are hoisted out of the loop and every step writes into one of
+# them with `out=`, which computes the same values in the same order: the same minimum over the same 8
+# neighbours, the same `+g` / `+g*sqrt(2)`, the same `min(out, cand)` and the same convergence test.  Switch
+# LIPSCHITZ_FAST_OFF=1 restores the allocating loop.
+LIP_FAST = __import__('os').environ.get('LIPSCHITZ_FAST_OFF', '') != '1'
+
+
 def lipschitz(f, mask, g):
     """Lower envelope min_y f(y)+g|x-y| over the mask (8-neighbour chamfer relaxation); g may vary per cell."""
     out = np.where(mask, f, np.inf)
     g = np.broadcast_to(np.asarray(g, float), f.shape)
     d2 = g*np.sqrt(2)
+    if not LIP_FAST:
+        for _ in range(600):
+            prev = out
+            p = np.pad(out, 1, constant_values=np.inf)
+            cand = np.minimum.reduce([np.minimum.reduce([p[1:-1, :-2], p[1:-1, 2:], p[:-2, 1:-1], p[2:, 1:-1]])+g,
+                                      np.minimum.reduce([p[:-2, :-2], p[:-2, 2:], p[2:, :-2], p[2:, 2:]])+d2])
+            out = np.where(mask, np.minimum(out, cand), np.inf)
+            if np.array_equal(out, prev):
+                break
+        return np.where(mask, out, f)
+    # Hoisted buffers: cur/nxt alternate (integer min is exact, so the interleaving changes nothing), p is the
+    # padded view cur needs, t4/t8/cand are the temporaries the original allocated per iteration.
+    p = np.full((f.shape[0]+2, f.shape[1]+2), np.inf)
+    t4 = np.empty(f.shape)
+    t8 = np.empty(f.shape)
+    cand = np.empty(f.shape)
+    inv = ~mask                                    # out stays inf outside the mask, so it is written there once
+    cur = out
+    nxt = np.empty(f.shape)
+    nxt[inv] = np.inf
     for _ in range(600):
-        prev = out
-        p = np.pad(out, 1, constant_values=np.inf)
-        cand = np.minimum.reduce([np.minimum.reduce([p[1:-1, :-2], p[1:-1, 2:], p[:-2, 1:-1], p[2:, 1:-1]])+g,
-                                  np.minimum.reduce([p[:-2, :-2], p[:-2, 2:], p[2:, :-2], p[2:, 2:]])+d2])
-        out = np.where(mask, np.minimum(out, cand), np.inf)
-        if np.array_equal(out, prev):
+        p[1:-1, 1:-1] = cur                        # np.pad(cur, 1, constant_values=np.inf)
+        np.minimum(p[1:-1, :-2], p[1:-1, 2:], out=t4)
+        np.minimum(p[:-2, 1:-1], p[2:, 1:-1], out=t8)
+        np.minimum(t4, t8, out=t4)
+        np.add(t4, g, out=t4)                      # min4 + g
+        np.minimum(p[:-2, :-2], p[:-2, 2:], out=t8)
+        np.minimum(p[2:, :-2], p[2:, 2:], out=cand)
+        np.minimum(t8, cand, out=t8)
+        np.add(t8, d2, out=t8)                     # min8 + g*sqrt(2)
+        np.minimum(t4, t8, out=cand)
+        np.minimum(cur, cand, out=nxt)             # min(out, cand)
+        nxt[inv] = np.inf                          # the reference keeps inf outside the mask every iteration
+        same = np.array_equal(nxt, cur)
+        cur, nxt = nxt, cur
+        if same:
             break
-    return np.where(mask, out, f)
+    return np.where(mask, cur, f)
 
 
 if __name__ == '__main__':
@@ -463,6 +505,10 @@ def compose(lib, labels, placed, size, tg):
     jit = gf(rngq.standard_normal((Q*size, Q*size)).astype(np.float32), 2.4, mode='wrap'); jit /= jit.std()
     best4 = np.full((Q*size, Q*size), -np.inf, np.float32)
     q = np.arange(2*P+1)/2-.5
+    # CO (perf task): the two sampling grids depend only on Q, P and size, but were rebuilt with np.meshgrid for
+    # every one of the ~289 patches - 30k + 105k float64 coordinates each.  Built once here; identical values.
+    GQ = np.meshgrid((np.arange(Q*P)+.5)/Q-.5, (np.arange(Q*P)+.5)/Q-.5, indexing='ij')
+    GH = np.meshgrid(q, q, indexing='ij')
     for p, (k, z0, x0, o, gz, gx) in enumerate(placed):
         I = isl[k]
         if k not in mats:
@@ -476,8 +522,7 @@ def compose(lib, labels, placed, size, tg):
         # hard-copied layers, ragged sub-tile seams
         ind = np.zeros((P+8, P+8), np.float32); ind[4:-4, 4:-4] = take
         wq = gf(ind, 1.0)[4:-4, 4:-4]
-        wq = map_coordinates(wq, np.meshgrid((np.arange(Q*P)+.5)/Q-.5, (np.arange(Q*P)+.5)/Q-.5, indexing='ij'),
-                             order=1, mode='nearest')
+        wq = map_coordinates(wq, GQ, order=1, mode='nearest')
         r4 = (slice(Q*gz, Q*(gz+P)), slice(Q*gx, Q*(gx+P)))
         wq = wq+.22*jit[r4]
         t4 = wq > best4[r4]
@@ -495,7 +540,7 @@ def compose(lib, labels, placed, size, tg):
         # feathered sample layers
         ind = np.zeros((P+8, P+8)); ind[4:-4, 4:-4] = take
         w = gf(ind, 1.2)[4:-4, 4:-4]
-        ws = map_coordinates(w, np.meshgrid(q, q, indexing='ij'), order=1, mode='nearest')
+        ws = map_coordinates(w, GH, order=1, mode='nearest')
         ws *= map_coordinates(take.astype(float), np.meshgrid(q, q, indexing='ij'), order=1, mode='nearest') > 0 if False else 1
         sl = (slice(2*gz, 2*(gz+P)+1), slice(2*gx, 2*(gx+P)+1))
         den[sl] += ws
@@ -543,8 +588,10 @@ def material_rgb(alpha, ids, step=4):
     return rgb
 
 
-def preview(out, path, light=(1, -1)):
-    from PIL import Image
+def preview_rgb(out, light=(1, -1)):
+    """Preview pixels as a uint8 (H, W, 3) array.  PV (perf task, plan.md 2b): split out of preview() so a caller
+    that has to keep drawing on the preview need not save it to PNG and decode it again (see
+    build_sinus_viridis_16.preview_image).  The values are exactly the ones preview() used to write."""
     h = out['h']
     gz, gx = np.gradient(h, .5)
     nx, nz = -gx, -gz
@@ -558,7 +605,12 @@ def preview(out, path, light=(1, -1)):
     rgb = np.where(water, rgb*.35*(1-deep)+np.array([30, 70, 110])*(.65+.35*deep), rgb)
     tr = out['trees'].repeat(2, 0).repeat(2, 1)
     rgb[tr] = rgb[tr]*.55+np.array([30, 60, 25])*.45
-    Image.fromarray(np.clip(rgb, 0, 255).astype('u1')).save(path)
+    return np.clip(rgb, 0, 255).astype('u1')
+
+
+def preview(out, path, light=(1, -1)):
+    from PIL import Image
+    Image.fromarray(preview_rgb(out, light)).save(path)
 
 
 def run(seed=7, verbose=True):
